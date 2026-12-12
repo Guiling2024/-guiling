@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>鬼灵</title>
-<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#05070c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,6 +15,9 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
 .app{position:relative;width:100%;max-width:400px;height:calc(100vh - 16px);height:calc(-webkit-fill-available - 16px);display:flex;flex-direction:column;background:linear-gradient(180deg,#0a1018,#05070c);border:1px solid rgba(120,200,255,.18);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom);z-index:1}
 .splash{position:absolute;inset:0;z-index:300;background:#05070c;display:flex;align-items:center;justify-content:center;transition:opacity .8s}
 .splash.hide{opacity:0;pointer-events:none}
+.splash-logo{font-size:74px;line-height:1;filter:drop-shadow(0 0 22px rgba(46,230,255,.8));animation:sp 2s ease-in-out}
+.splash-word{margin-top:18px;font-size:22px;letter-spacing:.35em;color:#8ef4ff;text-shadow:0 0 18px rgba(46,230,255,.7)}
+.splash-inner{display:flex;flex-direction:column;align-items:center}
 @keyframes sp{0%{opacity:0;transform:scale(.85)}40%{opacity:1;transform:scale(1)}100%{opacity:1}}
 .login-screen{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#101a2c,#05070c 70%);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;transition:opacity .4s}
 .login-screen.hide{opacity:0;pointer-events:none}
@@ -34,9 +36,11 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
 .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:rgba(46,230,255,.15);border:1px solid var(--line)}
 .brand h1{font-size:15px;letter-spacing:.16em;color:#8ef4ff}
 .status-box{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.status{font-size:11px;color:#8fb6d0;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(46,230,255,.06);cursor:pointer}
+.status{font-size:11px;color:#8fb6d0;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(46,230,255,.06);cursor:pointer;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .online-count{font-size:9px;color:var(--green);display:flex;align-items:center;gap:4px}
 .online-count::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse2 1.4s infinite}
+.online-count.off{color:#ff9f1c}
+.online-count.off::before{background:#ff9f1c}
 @keyframes pulse2{50%{opacity:.3}}
 .views{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;position:relative}
 .view{display:none}
@@ -188,7 +192,10 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
 <body>
 <div class="app" id="app">
   <div class="splash" id="splash">
-    <img src="./icon.png" style="width:160px;height:auto;animation:sp 2s ease-in-out;" alt="鬼灵">
+    <div class="splash-inner">
+      <div class="splash-logo">👻</div>
+      <div class="splash-word">鬼 灵</div>
+    </div>
   </div>
 
   <div class="login-screen" id="loginScreen">
@@ -198,7 +205,7 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
       <input id="loginName" class="input-name" placeholder="输入名字（新名字自动注册）" maxlength="8">
       <input id="loginPass" class="input-name" type="password" placeholder="输入密码">
       <button class="btn-login" onclick="doLogin()">进 入 灵 界</button>
-      <div class="login-tip">同一名字+密码可在任意设备登录<br>NPC / 管理员账号请使用专属验证码</div>
+      <div class="login-tip">名字全服唯一，注册后别人无法再用<br>换设备请用「导出 / 导入存档」迁移<br>NPC / 管理员账号请使用专属验证码</div>
     </div>
   </div>
 
@@ -216,7 +223,7 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
   <div class="main-ui" id="mainUI">
     <div class="topbar">
       <div class="brand">
-        <div class="logo" style="padding:0;overflow:hidden;"><img src="./icon.png" style="width:100%;height:100%;object-fit:cover;border-radius:11px;" alt="logo"></div>
+        <div class="logo">👻</div>
         <h1>鬼灵</h1>
       </div>
       <div class="status-box">
@@ -285,13 +292,8 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
           <div class="shop-item">
             <div class="shop-top"><h3>💊 药片</h3><span class="tag">法器</span></div>
             <div class="shop-desc">使用后永久增加 1500 战力。</div>
-            <div class="shop-foot"><span class="reward">💰 500 鬼晶</span><button class="btn" onclick="buyItem('药片',500,1500)">购买</button></div>
-          </div>
-          <div class="shop-item">
-            <div class="shop-top"><h3>☠️ 爆炸丸</h3><span class="tag gold">稀有</span></div>
-            <div class="shop-desc">使用后永久增加 5000 战力。</div>
-            <div class="shop-foot"><span class="reward gold">💰 1500 鬼晶</span><button class="btn btn-gold" onclick="buyItem('爆炸丸',1500,5000)">购买</button></div>
-          </div>
+            <div class="shop-foot"><span class="reward gold">💰 1500 鬼晶</span><button class="btn btn-gold" onclick="buyItem('炸道50',1500,5000)">购买</button></div>
+          </div></div>
           <div class="shop-item">
             <div class="shop-top"><h3>🔮 咒印残页</h3><span class="tag purple">史诗</span></div>
             <div class="shop-desc">使用后永久增加 20000 战力。</div>
@@ -394,7 +396,6 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
   <div class="modal" id="databaseModal"><div class="modal-box" style="border-color:var(--cyan)">
     <h3 style="color:var(--cyan);text-align:center;margin-bottom:15px">📚 灵界资料库</h3>
     <input type="text" id="dbSearch" class="modal-input" placeholder="输入关键词搜索..." oninput="searchDatabase()">
-    <div class="list-scroll" id="dbSearch" class="modal-input" placeholder="输入关键词搜索..." oninput="searchDatabase()">
     <div class="list-scroll" id="dbList" style="max-height:45vh;background:#05070c;padding:10px;border-radius:8px"></div>
     <button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="closeModal('databaseModal')">关闭</button>
   </div></div>
@@ -511,16 +512,18 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
   </div></div>
 
   <div class="modal" id="linkModal"><div class="modal-box" style="border-color:var(--green)">
-    <h3 style="color:var(--green);text-align:center;margin-bottom:8px">🔗 灵界联机</h3>
+    <h3 style="color:var(--green);text-align:center;margin-bottom:8px">🔗 灵界好友</h3>
     <div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px">
-      把「我的联机码」发给朋友，对方导入后即可在档案袋里看到你的灵界名片。
+      用名字加好友。双方都要在线，私信和申请才能实时送达；离线时消息会丢失。
     </div>
-    <div style="font-size:11px;color:var(--cyan);margin-bottom:6px">我的联机码</div>
+    <div style="font-size:11px;color:var(--cyan);margin-bottom:6px">我的灵界ID</div>
     <div class="link-code" id="myLinkCode"></div>
-    <button class="btn" style="width:100%;margin-bottom:14px" onclick="copyLinkCode()">复制联机码</button>
-    <div style="font-size:11px;color:var(--cyan);margin-bottom:6px">导入好友联机码</div>
-    <input type="text" id="linkInput" class="modal-input" placeholder="粘贴对方的联机码...">
-    <button class="btn btn-green" style="width:100%;margin-bottom:10px" onclick="importLinkCode()">导 入</button>
+    <button class="btn" style="width:100%;margin-bottom:14px" onclick="copyMyId()">复制我的名字</button>
+    <div style="font-size:11px;color:var(--cyan);margin-bottom:6px">加好友（输入对方的名字）</div>
+    <input type="text" id="linkInput" class="modal-input" placeholder="对方的名字..." maxlength="8">
+    <button class="btn btn-green" style="width:100%;margin-bottom:10px" onclick="sendFriendReq()">发送好友申请</button>
+    <div id="friendReqList" style="margin-bottom:10px"></div>
+    <div style="font-size:11px;color:var(--cyan);margin-bottom:6px">我的好友</div>
     <div id="networkList" style="margin-bottom:10px"></div>
     <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('linkModal')">关闭</button>
   </div></div>
@@ -577,216 +580,80 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script async src="https://fastly.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';document.head.appendChild(s);"></script>
 <script>
 const STORE_KEY = 'ghostAppV13';
 const ADMIN_NAME = '大夏灵异部';
 const MASTER_PASS = '201375206';
 const VERIFY_Q = '魔王设的亲儿子是谁？';
 const VERIFY_A = '陈极';
-const PLAYER_DM_LIMIT = 3;
-
-const MQTT_BROKER    = 'wss://broker.emqx.io:8084/mqtt';
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt'];
 const MQTT_ROOM      = 'xys_ghost_v1';
 const TOPIC_WORLD    = 'xys/' + MQTT_ROOM + '/world';
 const TOPIC_PRESENCE = 'xys/' + MQTT_ROOM + '/presence';
-let mqttClient = null, mqttReady = false, presenceTimer = null;
-const onlineSet = {};
-
-const NPC_INFO = {
-  '墨然':{title:'精神病王',desc:'平安市夜跑王。现任副部长。',power:12000,color:'#2ee6ff'},
-  '王青':{title:'北荒王家继承人',desc:'病院小队成员。',power:10500,color:'#a855f7'},
-  '秦长生':{title:'灵异终极',desc:'千年前的神秘人类。',power:11500,color:'#e8f1ff'},
-  '陈天青':{title:'天才鬼灵人',desc:'据说被某个六咒的人附身。',power:11000,color:'#5c6d85'},
-  '千遂安':{title:'擅长使用代码之力',desc:'默默无闻的作者。',power:10000,color:'#3ef2a1'},
-  '周寒':{title:'精神病王的死党',desc:'病院小队成员。',power:9000,color:'#3ef2a1'},
-  '贾元':{title:'传奇保命王',desc:'某神秘组织成员。',power:9500,color:'#ffd166'},
-  '韩雨':{title:'献血少女',desc:'病院小队成员。',power:8500,color:'#ffd166'},
-  '鬼脸':{title:'鬼界吃播',desc:'你关注的鬼界吃播又来更新了。',power:6000,color:'#a855f7'},
-  '张清道':{title:'灵异部部长',desc:'性格阴晴不定，传闻亲自吃下去了伴生鬼物。',power:4000,color:'#ffffff'},
-  '鬼晶都来我怀里':{title:'命苦的学生',desc:'今天也要上学吗？',power:3500,color:'#ffffff'}
-};const TASKS = [
-  {id:'t1',name:'夜巡平安市',desc:'在深夜巡逻三个街区，记录一切异常动静。',reward:80,tag:'日常'},
-  {id:'t2',name:'整理灵异档案',desc:'把今日的灵异报告归档，部长明天要看。',reward:60,tag:'日常'},
-  {id:'t3',name:'喂养伴生鬼物',desc:'你的伴生鬼物似乎饿了，它正盯着你。',reward:100,tag:'日常'},
-  {id:'t4',name:'调查精神病院',desc:'平安市精神病院再次传出怪声，去看看。',reward:220,tag:'悬赏',danger:true},
-  {id:'t5',name:'封印失控鬼物',desc:'一只二咒鬼物在闹市区暴走，速去镇压。',reward:380,tag:'悬赏',danger:true,rare:true},
-  {id:'t6',name:'协助灵异部取证',desc:'把现场的鬼气样本送回大夏灵异部。',reward:150,tag:'日常'}
-];
-
-const DUNGEONS = [
-  {id:'d1',name:'平安市精神病院',icon:'🏥',color:'#2ee6ff',power:1000,reward:300,crystal:120,floors:5,
-   desc:'废弃的住院部深夜里总有脚步声，护士站的灯会自动亮起。',
-   monsters:[{name:'游荡的护士鬼',power:900,hp:60,reward:80},{name:'病房里的低语',power:1300,hp:90,reward:120}],
-   boss:{name:'护士长·怨',power:2600,hp:220,reward:500}},
-  {id:'d2',name:'北荒古宅',icon:'🏯',color:'#a855f7',power:3000,reward:900,crystal:260,floors:6,
-   desc:'王家旧宅，族谱上有一页被撕掉了。',
-   monsters:[{name:'残破家丁',power:2600,hp:150,reward:200},{name:'纸人新娘',power:3600,hp:200,reward:300}],
-   boss:{name:'北荒老祖·影',power:7200,hp:600,reward:1200}},
-  {id:'d3',name:'无灯地铁',icon:'🚇',color:'#3ef2a1',power:8000,reward:2200,crystal:600,floors:7,
-   desc:'末班车之后还有一趟，只载不该上车的人。',
-   monsters:[{name:'无脸乘客',power:6500,hp:320,reward:400},{name:'验票员',power:9000,hp:450,reward:600}],
-   boss:{name:'末班车长',power:18000,hp:1400,reward:2800}},
-  {id:'d4',name:'血月公墓',icon:'🪦',color:'#ff4d6d',power:15000,reward:4200,crystal:1200,floors:8,
-   desc:'月亮变红的那晚，墓碑上的名字会换成活人。',
-   monsters:[{name:'爬出的手',power:12000,hp:600,reward:800},{name:'血月守墓人',power:17000,hp:900,reward:1200}],
-   boss:{name:'千坟之主',power:36000,hp:2800,reward:5500}},
-  {id:'d5',name:'千年前的旧梦',icon:'⏳',color:'#ffd166',power:30000,reward:9000,crystal:2600,floors:9,
-   desc:'有人在这里活了一千年，也死了一千年。',
-   monsters:[{name:'梦中残影',power:25000,hp:1100,reward:1500},{name:'千年前的自己',power:32000,hp:1600,reward:2200}],
-   boss:{name:'旧梦之主',power:70000,hp:5500,reward:12000}},
-  {id:'d6',name:'鬼界直播间',icon:'📺',color:'#ff7eb6',power:50000,reward:18000,crystal:5200,floors:10,
-   desc:'主播正在等你，弹幕已经刷了三万条。',
-   monsters:[{name:'狂热弹幕',power:42000,hp:2000,reward:2600},{name:'打赏大哥',power:55000,hp:2800,reward:3800}],
-   boss:{name:'主播·不可名状',power:120000,hp:9000,reward:22000}}
-];
-
-const DATABASE = [
-  {k:'灵异部',v:'华夏官方处理灵异事件的部门，现任部长张清道，副部长墨然。'},
-  {k:'伴生鬼物',v:'对付灵异的最佳武器，形式包括幻境、辅助、召唤、攻击等类型。'},
-  {k:'咒级',v:'灵异力量的分级。零咒最低，最高暂为九咒。每突破一个级别获得一个咒技。'},
-  {k:'鬼',v:'并非死去之人所化，而是一种突然降临的怪物，不怕子弹与热武器。'},
-  {k:'病院小队',v:'由墨然、王青、周寒、韩雨等人组成的行动小队。'},
-  {k:'陈天青',v:'天才鬼灵人，据说被某个六咒的存在附身。'},
-  {k:'千遂安',v:'擅长使用代码之力的神秘人物。'},
-  {k:'贾元',v:'传奇保命王，某神秘组织成员，从未有人见过他受伤。'},
-  {k:'鬼脸',v:'鬼界吃播，你关注的吃播博主，更新频率谜之稳定。'},
-  {k:'张清道',v:'灵异部部长，性格阴晴不定，传闻他亲自吃下了自己的伴生鬼物。'}
-];
-
-const $ = s => document.querySelector(s);
-const $$ = s => Array.from(document.querySelectorAll(s));
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-let toastTimer=null;
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1900); }
-function openModal(id){ const m=document.getElementById(id); if(m) m.classList.add('show'); }
-function closeModal(id){ const m=document.getElementById(id); if(m) m.classList.remove('show'); }
-function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-function timeStr(t){ const d=new Date(t||Date.now()); const p=n=>String(n).padStart(2,'0'); return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
-function uid(){ return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
-
-function svgToDataURI(svg){ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); }
-const DEFAULT_AVATARS = [
-  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path d="M42 15 L58 15 L54 65 L46 65 Z" fill="#000000"/><circle cx="50" cy="82" r="8" fill="#000000"/></svg>'),
-  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#a0a0a0"/><circle cx="50" cy="35" r="20" fill="#ffffff"/><path d="M15 90 Q15 60 50 60 Q85 60 85 90 Z" fill="#ffffff"/></svg>'),
-  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path d="M30 35 C30 15, 70 15, 70 40 C70 55, 50 60, 50 75" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="85" r="8" fill="#000000"/></svg>'),
-  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#a0a0a0"/><circle cx="50" cy="50" r="40" fill="#ffffff"/><path d="M25 40 Q50 30 75 40 Q75 60 50 60 Q25 60 25 40 Z" fill="#1a1a24"/><circle cx="38" cy="45" r="8" fill="#2ee6ff"/><circle cx="62" cy="45" r="8" fill="#2ee6ff"/><path d="M40 65 Q50 75 60 65" fill="none" stroke="#1a1a24" stroke-width="3" stroke-linecap="round"/></svg>')
-];
-const EMOJI_AVATARS = ['👻','🧟','🧙‍♂️','💀','🦴','🕯️','🔮','🐺'];
-
-let db = null, me = null, curView='tasks', chatTarget=null, pdPostId=null, pdAnonId=null;
-let pendingAdminLogin = null, pendingPostImg = '', explore = null;
-
-function makeAccount(name, info, role){
-  return {
-    name, pass: MASTER_PASS, role,
-    title: info.title, desc: info.desc, color: info.color,
-    avatar:'', bio: info.desc||'',
-    lv: role==='admin'?9:8, crystal: 999999, power: info.power,
-    tasksDone: 0, posts:[], chats:{}, favs:{}, remarks:{},
-    follows:[], fans:[], dmCount:0, taskDone:{},
-    achievements:[], inventory:[], lastSign:'', seenTutorial:true,
-    network:[]
-  };
+const TOPIC_DM       = 'xys/' + MQTT_ROOM + '/dm/';
+const TOPIC_NAME     = 'xys/' + MQTT_ROOM + '/name/';save();
+  } else if(d.type === 'friend_req'){
+    me.friendReq = me.friendReq||[];
+    if(me.friendReq.some(r=>r.n===from)) return;
+    me.friendReq.push({n:from, p:Number(d.power)||100, t:Date.now()});
+    save(); toast('＋ ' + from + ' 想加你为好友');
+    if(document.getElementById('linkModal').classList.contains('show')) renderLinkModal();
+  } else if(d.type === 'friend_ok'){
+    addFriendLocal(from, d.power);
+    toast('✅ ' + from + ' 通过了你的好友申请');
+  } else if(d.type === 'friend_no'){
+    me.friendSent = (me.friendSent||[]).filter(n=>n!==from);
+    save(); toast('✖ ' + from + ' 拒绝了你的好友申请');
+  }
 }
-
-function initDB(){
-  const d = {accounts:{}, posts:[], worldMsgs:[], anon:[], announcements:[]};
-  for(const n in NPC_INFO){ d.accounts[n] = makeAccount(n, NPC_INFO[n], 'npc'); }
-  d.accounts[ADMIN_NAME] = makeAccount(ADMIN_NAME, {title:'灵异部官方账号', desc:'大夏灵异部 · 官方公告与新手引导', power:99999, color:'#ff4d6d'}, 'admin');
-  d.accounts[ADMIN_NAME].bio = '大夏灵异部官方账号，负责公告发布与违规处理。';
-  const now = Date.now();
-  d.posts = [
-    {id:'p1', title:'【公告】大夏灵异部 · 新人须知', author:ADMIN_NAME, tag:'公告',
-     content:'欢迎加入大夏灵异部。\n\n1. 鬼不是死去之人所化，可理解为突然降临的怪物，不怕子弹热武器。\n2. 对付它们的最佳武器是伴生鬼物。\n3. 咒级：零咒最低，最高暂为九咒，每突破一级可获得一个咒技。\n4. 请勿单独行动，遇险立刻上报。\n\n—— 大夏灵异部',
-     images:[], likes:26, likedUsers:['墨然','王青','周寒'], comments:[
-       {author:'墨然', text:'收到，已转发各小队。', time: now-3600000},
-       {author:'周寒', text:'部长这次排版终于正常了。', time: now-2400000}
-     ], time: now-86400000},
-    {id:'p2', title:'【攻略】新手如何安全度过第一夜', author:'张清道', tag:'攻略',
-     content:'第一夜最关键的三件事：\n\n① 找一个有活人气息的地方待着，别去空旷无人的地方。\n② 不要回头看第二次，不管听见什么。\n③ 如果你已经有了伴生鬼物，务必在午夜前唤醒它。\n\n活下来，比什么都重要。',
-     images:[], likes:42, likedUsers:['墨然','王青','韩雨'], comments:[
-       {author:'韩雨', text:'第三条很关键，我差点吃了亏。', time: now-7200000}
-     ], time: now-72000000},
-    {id:'p3', title:'鬼界吃播更新了，这一期是「鬼气拌饭」', author:'鬼脸', tag:'闲聊',
-     content:'本期菜品：鬼气拌饭。\n\n主料：从废弃医院收集的鬼气凝结物（危险，请勿模仿）。\n口感：有点像薄荷味的棉花糖，入口即化，后调是铁锈味。\n评价：★★★☆☆\n\n下期预告：血月公墓夜宵专场。',
-     images:[], likes:88, likedUsers:['墨然','周寒','千遂安'], comments:[
-       {author:'千遂安', text:'建议别吃了，真的。', time: now-3600000}
-     ], time: now-50400000}
-  ];
-  d.worldMsgs = [
-    {id:'w1', author:'大夏灵异部', text:'【公告】灵界论坛已开放匿名问答板块，请各位行者遵守规矩。', system:true, time: now-5000000},
-    {id:'w2', author:'墨然', text:'平安市西区出现二咒反应，附近的人小心点。', time: now-3600000},
-    {id:'w3', author:'王青', text:'北荒这边一切正常。', time: now-2400000},
-    {id:'w4', author:'鬼脸', text:'新一期吃播已上传论坛，欢迎捧场～', time: now-1800000}
-  ];
-  d.announcements = [{id:'a1', title:'新手引导', content:'新手请前往任务页完成每日任务积累鬼晶，再前往商城提升战力，最后挑战副本地图。', author:ADMIN_NAME, time: now-86400000}];
-  d.anon = [{id:'q1', text:'灵异部真的会处理所有灵异事件吗？', author:'匿名行者', answers:[
-    {text:'基本上会，但人手有限，优先处理高危。', time: now-3600000}
-  ], time: now-7200000}];
-  return d;
+function addFriendLocal(name, power){
+  if(!name || name === me.name) return;
+  ensureAccount(name, power);
+  me.network = me.network||[];
+  const rec = me.network.find(x=>x.n===name);
+  if(rec){ if(power) rec.p = Number(power)||rec.p; }
+  else me.network.push({n:name, p:Number(power)||100, t:Date.now()});
+  me.friendReq = (me.friendReq||[]).filter(r=>r.n!==name);
+  me.friendSent = (me.friendSent||[]).filter(n=>n!==name);
+  save();
+  if(document.getElementById('linkModal').classList.contains('show')) renderLinkModal();
+  renderPrivateList();
 }
-
-function loadDB(){
-  try{
-    const raw = localStorage.getItem(STORE_KEY);
-    if(raw){ const d = JSON.parse(raw); if(d && d.accounts && d.accounts[ADMIN_NAME]) return d; }
-  }catch(e){}
-  return initDB();
+function sendFriendReq(){
+  const name = ($('#linkInput').value||'').trim();
+  if(!name) return toast('请输入对方的名字');
+  if(name === me.name) return toast('不能加自己');
+  if((me.network||[]).some(x=>x.n===name)) return toast('已经是好友了');
+  if((me.friendSent||[]).includes(name)) return toast('申请已发过，等对方上线处理');
+  if(!mqttReady) return toast('还没联机，稍后再试');
+  if(!publishDm(name, {type:'friend_req', from:me.name, power:me.power, time:Date.now()})) return;
+  me.friendSent = me.friendSent||[]; me.friendSent.push(name);
+  $('#linkInput').value=''; save(); renderLinkModal();
+  toast('申请已发出，对方在线才能收到');
 }
-function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){ toast('存储空间不足'); } }
-
-function connectMQTT(){
-  if(typeof mqtt === 'undefined'){ console.warn('mqtt 未就绪'); setTimeout(connectMQTT, 800); return; }
-  if(mqttClient){ try{ mqttClient.end(true); }catch(e){} mqttClient = null; }
-  mqttReady = false;
-  mqttClient = mqtt.connect(MQTT_BROKER, {
-    clientId: 'ghost_' + me.name + '_' + Math.random().toString(16).slice(2,8),
-    clean: true, reconnectPeriod: 3000, connectTimeout: 10000, keepalive: 30
-  });
-  mqttClient.on('connect', () => {
-    mqttReady = true;
-    mqttClient.subscribe(TOPIC_WORLD, {qos:0});
-    mqttClient.subscribe(TOPIC_PRESENCE, {qos:0});
-    sendPresence();
-    clearInterval(presenceTimer);
-    presenceTimer = setInterval(sendPresence, 15000);
-    updateOnlineCount();
-  });
-  mqttClient.on('message', (topic, payload) => {
-    let data; try{ data = JSON.parse(payload.toString()); }catch(e){ return; }
-    if(!data) return;
-    if(topic === TOPIC_WORLD){
-      if(!data.text) return;
-      if(db.worldMsgs.some(m => m.id && m.id === data.id)) return;
-      db.worldMsgs.push({id: data.id||uid(), author: String(data.author||'未知').slice(0,20), text: String(data.text).slice(0,200), time: data.time||Date.now(), system: !!data.system});
-      if(db.worldMsgs.length > 200) db.worldMsgs = db.worldMsgs.slice(-200);
-      if(curView === 'msg') renderMsgs();
-      save();
-    }
-    if(topic === TOPIC_PRESENCE && data.name){
-      onlineSet[String(data.name)] = Date.now();
-      updateOnlineCount();
-    }
-  });
-  mqttClient.on('offline', () => { mqttReady = false; });
-  mqttClient.on('error', e => console.warn('[MQTT]', e));
+function acceptFriend(name){
+  const rec = (me.friendReq||[]).find(r=>r.n===name);
+  publishDm(name, {type:'friend_ok', from:me.name, power:me.power, time:Date.now()});
+  addFriendLocal(name, rec ? rec.p : 100);
+  toast('已添加 ' + name + ' 为好友');
 }
-function sendPresence(){
-  if(!mqttClient || !mqttReady || !me) return;
-  mqttClient.publish(TOPIC_PRESENCE, JSON.stringify({name: me.name, ts: Date.now()}), {qos:0});
+function rejectFriend(name){
+  publishDm(name, {type:'friend_no', from:me.name, time:Date.now()});
+  me.friendReq = (me.friendReq||[]).filter(r=>r.n!==name);
+  save(); renderLinkModal(); toast('已拒绝');
 }
-function publishWorld(msg){
-  if(mqttClient && mqttReady) mqttClient.publish(TOPIC_WORLD, JSON.stringify(msg), {qos:0});
-  else toast('未连接联机');
+function removeFriend(name){
+  me.network = (me.network||[]).filter(x=>x.n!==name);
+  save(); renderLinkModal(); toast('已移除好友');
 }
 function updateOnlineCount(){
   const now = Date.now();
-  const names = Object.keys(onlineSet).filter(n => now - onlineSet[n] < 45000);
+  const names = Object.keys(onlineSet).filter(n => now - onlineSet[n] < 70000);
   if(me && !names.includes(me.name)) names.push(me.name);
-  const el = document.getElementById('topOnline');
-  if(el) el.textContent = '在线 ' + Math.max(names.length, 1);
+  if(mqttReady) setNetState('ok', names.length);
 }
+setInterval(()=>{ if(me) updateOnlineCount(); }, 15000);
 
 function avatarInnerHTML(a){ if(a && String(a).startsWith('data:')) return {style:`background-image:url('${a}')`, text:''}; return {style:'', text: a || '👻'}; }
 function titleOf(power){
@@ -821,15 +688,33 @@ function doLogin(){
   }else{
     if(name.length>8) return toast('名字最多 8 个字');
     if(pass.length<3) return toast('密码至少 3 位');
-    if(NPC_INFO[name] || name===ADMIN_NAME) return toast('该名字已被占用');
+    if(NPC_INFO[name] || name===ADMIN_NAME) return toast('该名字已被官方占用');
+    registerNew(name, pass);
+  }
+}
+let registering = false;
+function registerNew(name, pass){
+  if(registering) return toast('正在校验，请稍等');
+  registering = true;
+  const btn = document.querySelector('.btn-login');
+  if(btn){ btn.textContent = '校验名字中…'; btn.disabled = true; }
+  const finish = ()=>{
+    registering = false;
+    if(btn){ btn.textContent = '进 入 灵 界'; btn.disabled = false; }
+  };
+  toast('正在校验名字…');
+  probeNameFree(name, ok=>{
+    if(!ok){ finish(); return toast('「'+name+'」已被占用，若是自己的名字请先导入存档'); }
+    if(db.accounts[name]){ finish(); return toast('这个名字在本机已有账号，请直接登录'); }
     db.accounts[name] = {
       name, pass, role:'player', avatar:'', bio:'这个人很神秘，什么都没留下。',
       lv:0, crystal:200, power:100, tasksDone:0, posts:[], chats:{},
       favs:{}, remarks:{}, follows:[], fans:[], dmCount:0, taskDone:{},
-      achievements:[], inventory:[], lastSign:'', seenTutorial:false, network:[]
+      achievements:[], inventory:[], lastSign:'', seenTutorial:false, network:[],
+      unread:{}, friendReq:[], friendSent:[]
     };
-    save(); enterGame(name); toast('注册成功');
-  }
+    save(); finish(); enterGame(name); toast('注册成功，名字已登记');
+  });
 }
 function submitVerify(){
   if($('#verifyA').value.trim() !== VERIFY_A) return toast('答案错误');
@@ -849,16 +734,32 @@ function enterGame(name){
   if(!me.chats) me.chats={};
   if(me.role===undefined) me.role='player';
   if(me.power===undefined) me.power=100;
+  if(!me.unread) me.unread={};
+  if(!me.friendReq) me.friendReq=[];
+  if(!me.friendSent) me.friendSent=[];
   $('#loginScreen').classList.add('hide');
   $('#verifyScreen').style.display='none';
   $('#app').classList.add('logged');
   $('#topName').textContent = me.name;
   save();
-  connectMQTT();
+  if(mqttReady) resubscribe();
+  else if(!mqttClient) connectMQTT();
   renderAll();
   if(me.role==='player' && !me.seenTutorial) setTimeout(()=>openModal('tutorialModal'), 500);
 }
 function closeTutorial(){ me.seenTutorial = true; save(); closeModal('tutorialModal'); }
+
+/* ===== 统一的弹窗入口：先渲染内容，再显示，避免互相递归 ===== */
+function openModal(id){
+  const m = document.getElementById(id);
+  if(!m) return;
+  try{
+    if(id==='avatarModal') openAvatarPicker();
+    if(id==='linkModal') renderLinkModal();
+    if(id==='databaseModal') searchDatabase();
+  }catch(e){ console.warn(e); }
+  m.classList.add('show');
+}
 
 function switchTab(name, el){
   curView = name;
@@ -900,14 +801,14 @@ function renderView(v){
   else if(v==='shop') renderShop();
   else if(v==='msg') renderMsgs();
   else if(v==='profile') renderProfile();
-  }function renderAll(){
+}
+function renderAll(){
   if(!me) return;
   $('#topName').textContent = me.name;
   renderTasks(); renderDungeons(); renderRank(); renderForum();
   renderShop(); renderMsgs(); renderProfile();
   $('#adminEntry').style.display = me.role==='admin' ? 'flex' : 'none';
 }
-
 function renderTasks(){
   if(!me) return;
   const need = 200 + me.lv*150;
@@ -990,8 +891,306 @@ function renderExplore(){
   const logEl = document.getElementById('exLog');
   logEl.innerHTML = explore.log.map(t=>`<div style="margin-bottom:4px">· ${esc(t)}</div>`).join('');
   logEl.scrollTop = logEl.scrollHeight;
-  const panel = document.getElementById('exPanel');
-  if(explore.battle){ renderBattlePanel(panel); return; }
+  const panel = document.getElementById('exPanel');let mqttClient = null, mqttReady = false, presenceTimer = null, brokerIdx = 0, connectFallback = null;
+const onlineSet = {};
+
+const NPC_INFO = {
+  '墨然':{title:'精神病王',desc:'平安市夜跑王。现任副部长。',power:12000,color:'#2ee6ff'},
+  '王青':{title:'北荒王家继承人',desc:'病院小队成员。',power:10500,color:'#a855f7'},
+  '秦长生':{title:'灵异终极',desc:'千年前的神秘人类。',power:11500,color:'#e8f1ff'},
+  '陈天青':{title:'天才鬼灵人',desc:'据说被某个六咒的人附身。',power:11000,color:'#5c6d85'},
+  '千遂安':{title:'擅长使用代码之力',desc:'默默无闻的作者。',power:10000,color:'#3ef2a1'},
+  '周寒':{title:'精神病王的死党',desc:'病院小队成员。',power:9000,color:'#3ef2a1'},
+  '贾元':{title:'传奇保命王',desc:'某神秘组织成员。',power:9500,color:'#ffd166'},
+  '韩雨':{title:'献血少女',desc:'病院小队成员。',power:8500,color:'#ffd166'},
+  '鬼脸':{title:'鬼界吃播',desc:'你关注的鬼界吃播又来更新了。',power:6000,color:'#a855f7'},
+  '张清道':{title:'灵异部部长',desc:'性格阴晴不定，传闻亲自吃下去了伴生鬼物。',power:4000,color:'#ffffff'},
+  '鬼晶都来我怀里':{title:'命苦的学生',desc:'今天也要上学吗？',power:3500,color:'#ffffff'}
+};
+
+const TASKS = [
+  {id:'t1',name:'夜巡平安市',desc:'在深夜巡逻三个街区，记录一切异常动静。',reward:80,tag:'日常'},
+  {id:'t2',name:'整理灵异档案',desc:'把今日的灵异报告归档，部长明天要看。',reward:60,tag:'日常'},
+  {id:'t3',name:'喂养伴生鬼物',desc:'你的伴生鬼物似乎饿了，它正盯着你。',reward:100,tag:'日常'},
+  {id:'t4',name:'调查精神病院',desc:'平安市精神病院再次传出怪声，去看看。',reward:220,tag:'悬赏',danger:true},
+  {id:'t5',name:'封印失控鬼物',desc:'一只二咒鬼物在闹市区暴走，速去镇压。',reward:380,tag:'悬赏',danger:true,rare:true},
+  {id:'t6',name:'协助灵异部取证',desc:'把现场的鬼气样本送回大夏灵异部。',reward:150,tag:'日常'}
+];
+
+const DUNGEONS = [
+  {id:'d1',name:'平安市精神病院',icon:'🏥',color:'#2ee6ff',power:1000,reward:300,crystal:120,floors:5,
+   desc:'废弃的住院部深夜里总有脚步声，护士站的灯会自动亮起。',
+   monsters:[{name:'游荡的护士鬼',power:900,hp:60,reward:80},{name:'病房里的低语',power:1300,hp:90,reward:120}],
+   boss:{name:'护士长·怨',power:2600,hp:220,reward:500}},
+  {id:'d2',name:'北荒古宅',icon:'🏯',color:'#a855f7',power:3000,reward:900,crystal:260,floors:6,
+   desc:'王家旧宅，族谱上有一页被撕掉了。',
+   monsters:[{name:'残破家丁',power:2600,hp:150,reward:200},{name:'纸人新娘',power:3600,hp:200,reward:300}],
+   boss:{name:'北荒老祖·影',power:7200,hp:600,reward:1200}},
+  {id:'d3',name:'无灯地铁',icon:'🚇',color:'#3ef2a1',power:8000,reward:2200,crystal:600,floors:7,
+   desc:'末班车之后还有一趟，只载不该上车的人。',
+   monsters:[{name:'无脸乘客',power:6500,hp:320,reward:400},{name:'验票员',power:9000,hp:450,reward:600}],
+   boss:{name:'末班车长',power:18000,hp:1400,reward:2800}},
+  {id:'d4',name:'血月公墓',icon:'🪦',color:'#ff4d6d',power:15000,reward:4200,crystal:1200,floors:8,
+   desc:'月亮变红的那晚，墓碑上的名字会换成活人。',
+   monsters:[{name:'爬出的手',power:12000,hp:600,reward:800},{name:'血月守墓人',power:17000,hp:900,reward:1200}],
+   boss:{name:'千坟之主',power:36000,hp:2800,reward:5500}},
+  {id:'d5',name:'千年前的旧梦',icon:'⏳',color:'#ffd166',power:30000,reward:9000,crystal:2600,floors:9,
+   desc:'有人在这里活了一千年，也死了一千年。',
+   monsters:[{name:'梦中残影',power:25000,hp:1100,reward:1500},{name:'千年前的自己',power:32000,hp:1600,reward:2200}],
+   boss:{name:'旧梦之主',power:70000,hp:5500,reward:12000}},
+  {id:'d6',name:'鬼界直播间',icon:'📺',color:'#ff7eb6',power:50000,reward:18000,crystal:5200,floors:10,
+   desc:'主播正在等你，弹幕已经刷了三万条。',
+   monsters:[{name:'狂热弹幕',power:42000,hp:2000,reward:2600},{name:'打赏大哥',power:55000,hp:2800,reward:3800}],
+   boss:{name:'主播·不可名状',power:120000,hp:9000,reward:22000}}
+];
+
+const DATABASE = [
+  {k:'灵异部',v:'华夏官方处理灵异事件的部门，现任部长张清道，副部长墨然。'},
+  {k:'伴生鬼物',v:'对付灵异的最佳武器，形式包括幻境、辅助、召唤、攻击等类型。'},
+  {k:'咒级',v:'灵异力量的分级。零咒最低，最高暂为九咒。每突破一个级别获得一个咒技。'},
+  {k:'鬼',v:'并非死去之人所化，而是一种突然降临的怪物，不怕子弹与热武器。'},
+  {k:'病院小队',v:'由墨然、王青、周寒、韩雨等人组成的行动小队。'},
+  {k:'陈天青',v:'天才鬼灵人，据说被某个六咒的存在附身。'},
+  {k:'千遂安',v:'擅长使用代码之力的神秘人物。'},
+  {k:'贾元',v:'传奇保命王，某神秘组织成员，从未有人见过他受伤。'},
+  {k:'鬼脸',v:'鬼界吃播，你关注的吃播博主，更新频率谜之稳定。'},
+  {k:'张清道',v:'灵异部部长，性格阴晴不定，传闻他亲自吃下了自己的伴生鬼物。'}
+];
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let toastTimer=null;
+function toast(msg){ const t=$('#toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1900); }
+function closeModal(id){ const m=document.getElementById(id); if(m) m.classList.remove('show'); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function timeStr(t){ const d=new Date(t||Date.now()); const p=n=>String(n).padStart(2,'0'); return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function uid(){ return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function svgToDataURI(svg){ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); }
+const DEFAULT_AVATARS = [
+  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path d="M42 15 L58 15 L54 65 L46 65 Z" fill="#000000"/><circle cx="50" cy="82" r="8" fill="#000000"/></svg>'),
+  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#a0a0a0"/><circle cx="50" cy="35" r="20" fill="#ffffff"/><path d="M15 90 Q15 60 50 60 Q85 60 85 90 Z" fill="#ffffff"/></svg>'),
+  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path d="M30 35 C30 15, 70 15, 70 40 C70 55, 50 60, 50 75" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="85" r="8" fill="#000000"/></svg>'),
+  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#a0a0a0"/><circle cx="50" cy="50" r="40" fill="#ffffff"/><path d="M25 40 Q50 30 75 40 Q75 60 50 60 Q25 60 25 40 Z" fill="#1a1a24"/><circle cx="38" cy="45" r="8" fill="#2ee6ff"/><circle cx="62" cy="45" r="8" fill="#2ee6ff"/><path d="M40 65 Q50 75 60 65" fill="none" stroke="#1a1a24" stroke-width="3" stroke-linecap="round"/></svg>')
+];
+const EMOJI_AVATARS = ['👻','🧟','🧙‍♂️','💀','🦴','🕯️','🔮','🐺'];
+
+let db = null, me = null, curView='tasks', chatTarget=null, pdPostId=null, pdAnonId=null;
+let pendingAdminLogin = null, pendingPostImg = '', explore = null;
+
+function makeAccount(name, info, role){
+  return {
+    name, pass: MASTER_PASS, role,
+    title: info.title, desc: info.desc, color: info.color,
+    avatar:'', bio: info.desc||'',
+    lv: role==='admin'?9:8, crystal: 999999, power: info.power,
+    tasksDone: 0, posts:[], chats:{}, favs:{}, remarks:{},
+    follows:[], fans:[], dmCount:0, taskDone:{},
+    achievements:[], inventory:[], lastSign:'', seenTutorial:true,
+    network:[]
+  };
+}
+
+function initDB(){
+  const d = {accounts:{}, posts:[], worldMsgs:[], anon:[], announcements:[]};
+  for(const n in NPC_INFO){ d.accounts[n] = makeAccount(n, NPC_INFO[n], 'npc'); }
+  d.accounts[ADMIN_NAME] = makeAccount(ADMIN_NAME, {title:'灵异部官方账号', desc:'大夏灵异部 · 官方公告与新手引导', power:99999, color:'#ff4d6d'}, 'admin');
+  d.accounts[ADMIN_NAME].bio = '大夏灵异部官方账号，负责公告发布与违规处理。';
+  const now = Date.now();
+  d.posts = [
+    {id:'p1', title:'【公告】大夏灵异部 · 新人须知', author:ADMIN_NAME, tag:'公告',
+     content:'欢迎加入大夏灵异部。\n\n1. 鬼不是死去之人所化，可理解为突然降临的怪物，不怕子弹热武器。\n2. 对付它们的最佳武器是伴生鬼物。\n3. 咒级：零咒最低，最高暂为九咒，每突破一级可获得一个咒技。\n4. 请勿单独行动，遇险立刻上报。\n\n—— 大夏灵异部',
+     images:[], likes:26, likedUsers:['墨然','王青','周寒'], comments:[
+       {author:'墨然', text:'收到，已转发各小队。', time: now-3600000},
+       {author:'周寒', text:'部长这次排版终于正常了。', time: now-2400000}
+     ], time: now-86400000},
+    {id:'p2', title:'【攻略】新手如何安全度过第一夜', author:'张清道', tag:'攻略',
+     content:'第一夜最关键的三件事：\n\n① 找一个有活人气息的地方待着，别去空旷无人的地方。\n② 不要回头看第二次，不管听见什么。\n③ 如果你已经有了伴生鬼物，务必在午夜前唤醒它。\n\n活下来，比什么都重要。',
+     images:[], likes:42, likedUsers:['墨然','王青','韩雨'], comments:[
+       {author:'韩雨', text:'第三条很关键，我差点吃了亏。', time: now-7200000}
+     ], time: now-72000000},
+    {id:'p3', title:'鬼界吃播更新了，这一期是「鬼气拌饭」', author:'鬼脸', tag:'闲聊',
+     content:'本期菜品：鬼气拌饭。\n\n主料：从废弃医院收集的鬼气凝结物（危险，请勿模仿）。\n口感：有点像薄荷味的棉花糖，入口即化，后调是铁锈味。\n评价：★★★☆☆\n\n下期预告：血月公墓夜宵专场。',
+     images:[], likes:88, likedUsers:['墨然','周寒','千遂安'], comments:[
+       {author:'千遂安', text:'建议别吃了，真的。', time: now-3600000}
+     ], time: now-50400000}
+  ];
+  d.worldMsgs = [
+    {id:'w1', author:'大夏灵异部', text:'【公告】灵界论坛已开放匿名问答板块，请各位行者遵守规矩。', system:true, time: now-5000000},
+    {id:'w2', author:'墨然', text:'平安市西区出现二咒反应，附近的人小心点。', time: now-3600000},
+    {id:'w3', author:'王青', text:'北荒这边一切正常。', time: now-2400000},
+    {id:'w4', author:'鬼脸', text:'新一期吃播已上传论坛，欢迎捧场～', time: now-1800000}
+  ];
+  d.announcements = [{id:'a1', title:'新手引导', content:'新手请前往任务页完成每日任务积累鬼晶，再前往商城提升战力，最后挑战副本地图。', author:ADMIN_NAME, time: now-86400000}];
+  d.anon = [{id:'q1', text:'灵异部真的会处理所有灵异事件吗？', author:'匿名行者', answers:[
+    {text:'基本上会，但人手有限，优先处理高危。', time: now-3600000}
+  ], time: now-7200000}];
+  return d;
+}
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const d = JSON.parse(raw); if(d && d.accounts && d.accounts[ADMIN_NAME]) return d; }
+  }catch(e){}
+  return initDB();
+}
+
+/* ===== 存档：合并写入，避免每次点击都同步序列化整个数据库（卡顿主因之一） ===== */
+let saveTimer = null, saveDirty = false, quotaWarned = false;
+function save(){ saveDirty = true; if(saveTimer) return; saveTimer = setTimeout(flushSave, 350); }
+function flushSave(){
+  if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+  if(!saveDirty || !db) return;
+  saveDirty = false;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+  catch(e){
+    if(!quotaWarned){ quotaWarned = true; toast('本地存档已满，建议换个更小的头像'); }
+  }
+}
+
+function setNetState(state, count){
+  const el = document.getElementById('topOnline');
+  if(!el) return;
+  if(state === 'ok'){ el.classList.remove('off'); el.textContent = '在线 ' + Math.max(count||1, 1); }
+  else if(state === 'connecting'){ el.classList.add('off'); el.textContent = '联机中…'; }
+  else { el.classList.add('off'); el.textContent = '未联机'; }
+}
+
+function connectMQTT(){
+  if(typeof mqtt === 'undefined'){ setNetState('connecting'); setTimeout(connectMQTT, 1000); return; }
+  if(mqttClient){ try{ mqttClient.end(true); }catch(e){} mqttClient = null; }
+  mqttReady = false;
+  setNetState('connecting');
+  try{
+    mqttClient = mqtt.connect(BROKERS[brokerIdx], {
+      clientId: 'ghost_' + (me?me.name:'anon') + '_' + Math.random().toString(16).slice(2,8),
+      clean: true, reconnectPeriod: 4000, connectTimeout: 12000, keepalive: 40
+    });
+  }catch(e){ setNetState('off'); return; }
+
+  mqttClient.on('connect', () => {
+    mqttReady = true;
+    brokerIdx = 0;
+    if(connectFallback){ clearTimeout(connectFallback); connectFallback = null; }
+    resubscribe();
+  });
+  mqttClient.on('message', (topic, payload) => {
+    let data; try{ data = JSON.parse(payload.toString()); }catch(e){ return; }
+    if(!data) return;
+    if(nameProbe && topic === nameProbe.topic) nameProbe.hit = true;
+    if(topic === TOPIC_WORLD){
+      if(!data.text) return;
+      if(db.worldMsgs.some(m => m.id && m.id === data.id)) return;
+      db.worldMsgs.push({id: data.id||uid(), author: String(data.author||'未知').slice(0,20), text: String(data.text).slice(0,200), time: data.time||Date.now(), system: !!data.system});
+      if(db.worldMsgs.length > 200) db.worldMsgs = db.worldMsgs.slice(-200);
+      if(curView === 'msg') renderMsgs();
+      save();
+    }
+    if(topic === TOPIC_PRESENCE && data.name){
+      onlineSet[String(data.name)] = Date.now();
+      updateOnlineCount();
+    }
+    if(me && topic === TOPIC_DM + me.name){
+      handleIncoming(data);
+    }
+  });
+  mqttClient.on('offline', () => { mqttReady = false; setNetState('off'); });
+  mqttClient.on('error', e => { console.warn('[MQTT]', e); });
+  mqttClient.on('close', () => { if(!mqttReady) setNetState('off'); });
+
+  /* 连不上就保持「联机中」，mqtt 自动重连；20 秒仍未连上则提示未联机 */
+  if(connectFallback) clearTimeout(connectFallback);
+  connectFallback = setTimeout(()=>{
+    connectFallback = null;
+    if(!mqttReady) setNetState('off');
+  }, 20000);
+}
+function resubscribe(){
+  if(!mqttClient || !mqttReady) return;
+  mqttClient.subscribe(TOPIC_WORLD, {qos:0});
+  mqttClient.subscribe(TOPIC_PRESENCE, {qos:0});
+  if(me){
+    mqttClient.subscribe(TOPIC_DM + me.name, {qos:0});
+    publishNameClaim();
+  }
+  sendPresence();
+  clearInterval(presenceTimer);
+  presenceTimer = setInterval(sendPresence, 20000);
+  updateOnlineCount();
+}
+/* ===== 重名校验：名字占用以 broker 的 retained 消息做「全服登记」 ===== */
+function claimTopic(name){ return TOPIC_NAME + encodeURIComponent(String(name)); }
+function publishNameClaim(){
+  if(!mqttClient || !mqttReady || !me) return;
+  try{ mqttClient.publish(claimTopic(me.name), JSON.stringify({name: me.name, ts: Date.now(), power: me.power}), {qos:0, retain:true}); }catch(e){}
+}
+let nameProbe = null;
+function probeNameFree(name, cb){
+  const started = Date.now();
+  const start = ()=>{
+    const topic = claimTopic(name);
+    nameProbe = {topic, hit:false};
+    let done = false;
+    try{ mqttClient.subscribe(topic, {qos:0}); }catch(e){}
+    setTimeout(()=>{
+      if(done) return; done = true;
+      const hit = nameProbe ? nameProbe.hit : false;
+      nameProbe = null;
+      try{ mqttClient.unsubscribe(topic); }catch(e){}
+      cb(!hit);
+    }, 1100);
+  };
+  const wait = ()=>{
+    if(mqttReady) return start();
+    if(Date.now() - started > 2000){ toast('未联机，跳过重名校验'); cb(true); return; }
+    setTimeout(wait, 300);
+  };
+  wait();
+}
+function sendPresence(){
+  if(!mqttClient || !mqttReady || !me) return;
+  mqttClient.publish(TOPIC_PRESENCE, JSON.stringify({name: me.name, ts: Date.now(), power: me.power}), {qos:0});
+}
+function publishWorld(msg){
+  if(mqttClient && mqttReady) mqttClient.publish(TOPIC_WORLD, JSON.stringify(msg), {qos:0});
+}
+function publishDm(to, payload){
+  if(!mqttClient || !mqttReady) return false;
+  mqttClient.publish(TOPIC_DM + to, JSON.stringify(payload), {qos:0});
+  return true;
+}
+function ensureAccount(name, power){
+  if(db.accounts[name]){
+    if(power && Number(power) > (db.accounts[name].power||0)) db.accounts[name].power = Number(power);
+    return db.accounts[name];
+  }
+  db.accounts[name] = {
+    name, pass:'', role:'player', avatar:'', bio:'来自灵界的行者。',
+    lv:0, crystal:0, power: Number(power)||100, tasksDone:0, posts:[], chats:{},
+    favs:{}, remarks:{}, follows:[], fans:[], dmCount:0, taskDone:{},
+    achievements:[], inventory:[], lastSign:'', seenTutorial:true, network:[]
+  };
+  return db.accounts[name];
+}
+function isOnline(name){ return Date.now() - (onlineSet[name]||0) < 70000; }
+function sendDm(to, text){
+  return publishDm(to, {type:'dm', from:me.name, to, text, power:me.power, time:Date.now()});
+}
+function handleIncoming(d){
+  const from = String(d.from||'').slice(0,12);
+  if(!from || from === me.name) return;
+  ensureAccount(from, d.power);
+  if(d.type === 'dm'){
+    const text = String(d.text||'').slice(0,300);
+    if(!text) return;
+    pushChat(me.name, from, {from, text, time: d.time||Date.now()});
+    const chatOpen = document.getElementById('chatModal').classList.contains('show') && chatTarget === from;
+    if(chatOpen) renderChatMessages();
+    else { me.unread = me.unread||{}; me.unread[from] = (me.unread[from]||0)+1; }
+    if(curView === 'msg') renderPrivateList();
+    toast('💬 ' + from + '：' + text.slice(0,16));if(explore.battle){ renderBattlePanel(panel); return; }
   if(explore.floor >= d.floors && !explore.cleared){
     panel.innerHTML = `<div style="text-align:center;padding:10px 0">
       <div style="font-size:14px;color:var(--gold);margin-bottom:10px">🏆 已到达最深处</div>
@@ -1199,20 +1398,22 @@ function renderForum(){
   $('#anonList').innerHTML = anon.map(q=>`<div class="post" onclick="openAnon('${q.id}')">
     <h3>❓ ${esc(q.text)}</h3>
     <div class="pmeta"><span class="ptag" style="color:var(--purple);background:rgba(168,85,247,.14)">匿名问答</span><span>${(q.answers||[]).length} 条匿名回答</span><span>${timeStr(q.time)}</span>${me.role==='admin'?`<span class="anon-owner">提问者：${esc(q.author)}</span>`:''}</div>
-  </div>`).join('') || '<div class="empty">还没有匿名提问</div>';
+  </div>`).join('') ;
 }
 function openPostEditor(){ pendingPostImg=''; $('#newPostTitle').value=''; $('#newPostContent').value=''; $('#newPostTag').value=''; $('#postImgPreview').innerHTML=''; openModal('postEditorModal'); }
 function handlePostImage(e){
   const f = e.target.files[0]; if(!f) return;
-  compressImage(f, data=>{ pendingPostImg = data; $('#postImgPreview').innerHTML = `<img class="post-img" src="${data}" alt=""><button class="btn btn-red" style="width:100%;margin-bottom:10px" onclick="pendingPostImg='';document.getElementById('postImgPreview').innerHTML=''">移除图片</button>`; });
-  e.target.value='';}
-function compressImage(file, cb){
+  compressImage(f, data=>{ pendingPostImg = data; $('#postImgPreview').innerHTML = `<img class="post-img" src="${data}" alt=""><button class="btn btn-red" style="width:100%;margin-bottom:10px" onclick="pendingPostImg='';document.getElementById('postImgPreview').innerHTML=''">移除图片</button>`; }, 380, 0.6);
+  e.target.value='';
+}
+function compressImage(file, cb, maxSide, quality){
+  maxSide = maxSide || 320; quality = quality || 0.55;
   const reader = new FileReader();
   reader.onload = ev=>{ const img = new Image(); img.onload = ()=>{
-    const max = 420; let w = img.width, h = img.height;
+    const max = maxSide; let w = img.width, h = img.height;
     if(w>max || h>max){ const r = Math.min(max/w, max/h); w = Math.round(w*r); h = Math.round(h*r); }
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',0.62));
+    c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',quality));
   }; img.onerror = ()=>toast('图片读取失败'); img.src = ev.target.result; };
   reader.readAsDataURL(file);
 }
@@ -1288,8 +1489,7 @@ function renderBag(){
   const inv = me.inventory || []; const counts = {};
   inv.forEach(n=>counts[n]=(counts[n]||0)+1);
   const keys = Object.keys(counts);
-  $('#bagList').innerHTML = keys.length ? keys.map(k=>`<div class="shop-item">
-    <div class="shop-top"><h3>${esc(k)}</h3><span class="tag">×${counts[k]}</span></div>
+  $('#bagList').innerHTML = keys.length ? keys.map(k=>`<div class="shop-item"><div class="shop-top"><h3>${esc(k)}</h3><span class="tag">×${counts[k]}</span></div>
     <div class="shop-desc">使用后可提升战力。</div>
     <div class="shop-foot"><span class="reward">永久战力加成</span>
       <button class="btn btn-green" onclick="useItem('${esc(k)}')">使用</button></div>
@@ -1345,27 +1545,31 @@ function renderPrivateList(){
     const chats = (me.chats && me.chats[n]) || [];
     const last = chats.length ? chats[chats.length-1] : null;
     const a = avatarInnerHTML(u.avatar);
+    const unread = (me.unread||{})[n]||0;
+    const online = !isSpecial(u) && isOnline(n);
     return `<div class="msg-item" onclick="openChat('${esc(n)}')">
       <div class="msg-avatar" style="${a.style}">${a.text}</div>
       <div class="msg-info">
-        <div class="msg-name"><span>${esc(n)} ${isSpecial(u)?'<span class="tag red" style="font-size:9px;padding:0 5px">'+(u.role==='admin'?'官方':'NPC')+'</span>':''}</span>
+        <div class="msg-name"><span>${esc(n)} ${isSpecial(u)?'<span class="tag red" style="font-size:9px;padding:0 5px">'+(u.role==='admin'?'官方':'NPC')+'</span>':(online?'<span class="dot" style="width:6px;height:6px"></span>':'')}</span>
         <span style="font-size:10px;color:var(--muted)">${last?timeStr(last.time):''}</span></div>
         <div class="msg-preview">${last?esc(last.text):'<span style="color:#3d4b60">暂无消息</span>'}</div>
-      </div></div>`;
+      </div>
+      ${unread?`<span class="tag red" style="font-size:9px;padding:1px 6px">${unread}</span>`:''}</div>`;
   }).join('');
 }
 function openChat(name){
   const target = db.accounts[name]; if(!target) return;
   chatTarget = name;
+  if(me.unread && me.unread[name]){ me.unread[name] = 0; save(); }
   const remark = (me.remarks && me.remarks[name]) || '';
   $('#chatNpcName').textContent = remark ? remark+' ('+name+')' : name;
-  $('#chatFav').textContent = isSpecial(target) ? '好感度：'+((me.favs||{})[name]||0) : '玩家 · 私信上限 3 条';
+  $('#chatFav').textContent = isSpecial(target) ? '好感度：'+((me.favs||{})[name]||0) : (isOnline(name) ? '在线 · 消息实时送达' : '离线 · 消息可能丢失');
   renderChatMessages(); updateChatTip(); openModal('chatModal');
 }
 function updateChatTip(){
   const t = db.accounts[chatTarget]; if(!t) return;
   if(me.role==='player' && t.role==='player'){
-    $('#chatLimitTip').textContent = `给玩家的私信已用 ${me.dmCount||0}/${PLAYER_DM_LIMIT} 条`;
+    $('#chatLimitTip').textContent = mqttReady ? (isOnline(chatTarget) ? '对方在线，消息会被实时收到' : '对方不在线，这条消息发出去对方可能收不到') : '未联机，消息无法发送';
   } else $('#chatLimitTip').textContent = '与 NPC / 官方的私信不受限制';
 }
 function renderChatMessages(){
@@ -1378,13 +1582,9 @@ function renderChatMessages(){
 function sendChat(){
   const text = $('#chatInput').value.trim(); if(!text) return;
   const target = db.accounts[chatTarget]; if(!target) return;
-  if(me.role==='player' && target.role==='player'){
-    if((me.dmCount||0) >= PLAYER_DM_LIMIT) return toast('给玩家的私信已达上限');
-    me.dmCount = (me.dmCount||0)+1;
-  }
-  pushChat(me.name, chatTarget, {from:me.name, text, time:Date.now()});
-  $('#chatInput').value=''; renderChatMessages(); updateChatTip(); save();
   if(isSpecial(target)){
+    pushChat(me.name, chatTarget, {from:me.name, text, time:Date.now()});
+    $('#chatInput').value=''; renderChatMessages(); updateChatTip(); save();
     setTimeout(()=>{
       const reply = npcReply(target, text);
       pushChat(chatTarget, me.name, {from:chatTarget, text:reply, time:Date.now()});
@@ -1392,7 +1592,14 @@ function sendChat(){
       if(chatTarget===target.name) renderChatMessages();
       renderPrivateList();
     }, 800);
+    return;
   }
+  /* 真实玩家：走联机定向私信，发不出去就不落库，避免自己看到“发成功”的假象 */
+  if(!mqttReady){ toast('还没联机，消息发不出去'); return; }
+  if(!sendDm(chatTarget, text)){ toast('发送失败，检查联机状态'); return; }
+  me.dmCount = (me.dmCount||0)+1;
+  pushChat(me.name, chatTarget, {from:me.name, text, time:Date.now()});
+  $('#chatInput').value=''; renderChatMessages(); updateChatTip(); save(); renderPrivateList();
 }
 function pushChat(a, b, msg){
   const A = db.accounts[a], B = db.accounts[b];
@@ -1422,9 +1629,8 @@ function saveRemark(){
 function renderProfile(){
   if(!me) return;
   const a = avatarInnerHTML(me.avatar);
-  $('#uiAvatar').style.cssText = a.style ? a.style : '';
-  if(a.style) $('#uiAvatar').innerHTML = '';
-  else $('#uiAvatar').textContent = a.text;
+  if(a.style){ $('#uiAvatar').style.cssText = a.style; $('#uiAvatar').textContent = ''; }
+  else { $('#uiAvatar').style.cssText = ''; $('#uiAvatar').textContent = a.text; }
   $('#uiName').textContent = me.name;
   $('#uiTitle').textContent = (me.title||titleOf(me.power));
   $('#uiBio').textContent = me.bio || '这个人很神秘，什么都没留下。';
@@ -1455,16 +1661,16 @@ function doSignIn(){
   save(); renderProfile(); renderTasks(); toast('签到成功 +150 鬼晶 · 战力 +50');
 }
 
+/* 只负责渲染头像列表，不负责弹窗显示（显示由 openModal 统一处理，避免死循环） */
 function openAvatarPicker(){
   $('#avatarOptions').innerHTML = DEFAULT_AVATARS.map(src=>
     `<div class="avatar-opt" style="background-image:url('${src}')" onclick="pickAvatar('${src}')"></div>`
   ).join('') + EMOJI_AVATARS.map(e=>`<div class="avatar-opt" onclick="pickAvatar('${e}')">${e}</div>`).join('');
-  openModal('avatarModal');
 }
 function pickAvatar(v){ me.avatar = v; save(); closeModal('avatarModal'); renderAll(); toast('头像已更换'); }
 function handleImageUpload(e){
   const f = e.target.files[0]; if(!f) return;
-  compressImage(f, data=>{ me.avatar = data; save(); closeModal('avatarModal'); renderAll(); toast('头像已更换'); });
+  compressImage(f, data=>{ me.avatar = data; save(); closeModal('avatarModal'); renderAll(); toast('头像已更换'); }, 300, 0.6);
   e.target.value='';
 }
 
@@ -1485,7 +1691,6 @@ function openArchive(){
   }).join('');
   openModal('archiveModal');
 }
-function openDatabase(){ $('#dbSearch').value=''; searchDatabase(); openModal('databaseModal'); }
 function searchDatabase(){
   const kw = ($('#dbSearch').value||'').trim();
   const list = DATABASE.filter(d=>!kw || d.k.includes(kw) || d.v.includes(kw));
@@ -1528,35 +1733,34 @@ function claimAchieve(id){
   toast('成就达成：'+a.name+' +'+a.reward+' 鬼晶');
 }
 
-function genLinkCode(){
-  const payload = {n:me.name, l:me.lv, p:me.power, t:me.title||titleOf(me.power), a:(me.avatar&&me.avatar.startsWith('data:'))?'':me.avatar};
-  return 'GL' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-}
 function renderLinkModal(){
-  $('#myLinkCode').textContent = genLinkCode();
+  $('#myLinkCode').textContent = '灵界ID：' + me.name;
   const net = me.network || [];
-  $('#networkList').innerHTML = net.length ? net.map(n=>`<div class="archive-item">
-    <div class="avatar">👤</div>
-    <div class="archive-info">
-      <div class="archive-name">${esc(n.n)}</div>
-      <div class="archive-desc">${esc(n.t||'')} · 战力 ${n.p||0}</div>
-    </div></div>`).join('') : '<div style="font-size:11px;color:var(--muted);margin-bottom:10px">还没有联机好友</div>';
-    }function copyLinkCode(){
-  const code = genLinkCode();
-  const ta = document.createElement('textarea');
-  ta.value = code; document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); toast('联机码已复制'); }catch(e){ toast('复制失败'); }
-  document.body.removeChild(ta);
+  $('#networkList').innerHTML = net.length ? net.map(n=>{
+    const on = isOnline(n.n);
+    return `<div class="archive-item" style="padding:9px 10px;margin-bottom:8px">
+      <div class="avatar" style="font-size:15px">${on?'🟢':'⚫'}</div>
+      <div class="archive-info">
+        <div class="archive-name">${esc(n.n)} ${on?'<span class="tag green" style="font-size:9px">在线</span>':'<span class="tag" style="font-size:9px;color:#7d8ba3">离线</span>'}</div>
+        <div class="archive-desc">战力 ${n.p||0}</div>
+      </div>
+      <button class="btn" style="font-size:10px;padding:5px 8px" onclick="closeModal('linkModal');openChat('${esc(n.n)}')">私信</button>
+      <button class="btn" style="font-size:10px;padding:5px 8px;background:#333;color:#fff" onclick="removeFriend('${esc(n.n)}')">删除</button>
+    </div>`;
+  }).join('') : '<div style="font-size:11px;color:var(--muted);margin-bottom:10px">还没有好友，输入对方的名字申请吧</div>';
+  const reqs = me.friendReq || [];
+  $('#friendReqList').innerHTML = reqs.length ? '<div style="font-size:11px;color:var(--gold);margin:2px 0 8px">好友申请 · ' + reqs.length + '</div>' + reqs.map(r=>`<div class="archive-item" style="padding:9px 10px;margin-bottom:8px;border-color:rgba(255,209,102,.4)">
+      <div class="avatar" style="font-size:15px">📨</div>
+      <div class="archive-info"><div class="archive-name">${esc(r.n)}</div><div class="archive-desc">战力 ${r.p||0}</div></div>
+      <button class="btn btn-green" style="font-size:10px;padding:5px 8px" onclick="acceptFriend('${esc(r.n)}')">同意</button>
+      <button class="btn" style="font-size:10px;padding:5px 8px;background:#333;color:#fff" onclick="rejectFriend('${esc(r.n)}')">拒绝</button>
+    </div>`).join('') : '';
 }
-function importLinkCode(){
-  const code = ($('#linkInput').value||'').trim();
-  if(!code.startsWith('GL')) return toast('联机码格式错误');
-  let data;
-  try{ data = JSON.parse(decodeURIComponent(escape(atob(code.slice(2))))); }catch(e){ return toast('联机码无效'); }
-  if(!data || !data.n) return toast('联机码无效');
-  me.network = me.network||[];
-  if(me.network.find(x=>x.n===data.n)) return toast('已添加过该好友');
-  me.network.push(data); $('#linkInput').value=''; save(); renderLinkModal(); toast('联机成功：'+data.n);
+function copyMyId(){
+  const ta = document.createElement('textarea');
+  ta.value = me.name; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('名字已复制：'+me.name); }catch(e){ toast('复制失败，请长按选中'); }
+  document.body.removeChild(ta);
 }
 
 function openAdmin(){ if(me.role!=='admin') return toast('无权限'); renderAdmin(); openModal('adminModal'); }
@@ -1594,6 +1798,7 @@ function adminPublish(){
 
 function exportSave(){
   if(!db) return toast('暂无数据');
+  flushSave();
   const dataStr = JSON.stringify(db, null, 2);
   const blob = new Blob([dataStr], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -1623,21 +1828,19 @@ function importSave(e){
 }
 
 (function boot(){
-  db = loadDB(); save();
+  db = loadDB(); flushSave();
+  connectMQTT();
   setTimeout(()=>{ $('#splash').classList.add('hide'); }, 1600);
   $('#loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
   $('#verifyA').addEventListener('keydown', e=>{ if(e.key==='Enter') submitVerify(); });
-  window.openModal = function(id){
-    if(id==='avatarModal') openAvatarPicker();
-    if(id==='linkModal') renderLinkModal();
-    const m = document.getElementById(id); if(m) m.classList.add('show');
-  };
   $$('.modal').forEach(m=>{
     m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('show'); });
   });
   window.addEventListener('beforeunload', ()=>{
+    flushSave();
     if(mqttClient){ try{ mqttClient.end(true); }catch(e){} }
   });
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) flushSave(); });
 })();
 </script>
 </body>
