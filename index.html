@@ -11,8 +11,9 @@
 <style>
 :root{--bg:#05070c;--line:rgba(120,200,255,.13);--cyan:#2ee6ff;--purple:#a855f7;--text:#e8f1ff;--muted:#7d8ba3;--green:#3ef2a1;--danger:#ff4d6d;--gold:#ffd166;--pink:#ff7eb6;--blue:#4d7cff}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
-body{color:var(--text);background:#05070c;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:-webkit-fill-available;padding:8px;overflow:hidden}
-.app{position:relative;width:100%;max-width:400px;height:calc(100vh - 16px);height:calc(-webkit-fill-available - 16px);display:flex;flex-direction:column;background:linear-gradient(180deg,#0a1018,#05070c);border:1px solid rgba(120,200,255,.18);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom);z-index:1}
+html,body{height:100%}
+body{color:var(--text);background:#05070c;display:flex;align-items:center;justify-content:center;height:100%;padding:8px;overflow:hidden;position:fixed;inset:0}
+.app{position:relative;width:100%;max-width:400px;height:100%;max-height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#0a1018,#05070c);border:1px solid rgba(120,200,255,.18);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom);z-index:1}
 .splash{position:absolute;inset:0;z-index:300;background:#05070c;display:flex;align-items:center;justify-content:center;transition:opacity .8s}
 .splash.hide{opacity:0;pointer-events:none}
 .splash-logo{font-size:74px;line-height:1;filter:drop-shadow(0 0 22px rgba(46,230,255,.8));animation:sp 2s ease-in-out}
@@ -292,8 +293,13 @@ body{color:var(--text);background:#05070c;display:flex;align-items:center;justif
           <div class="shop-item">
             <div class="shop-top"><h3>💊 药片</h3><span class="tag">法器</span></div>
             <div class="shop-desc">使用后永久增加 1500 战力。</div>
-            <div class="shop-foot"><span class="reward gold">💰 1500 鬼晶</span><button class="btn btn-gold" onclick="buyItem('炸道50',1500,5000)">购买</button></div>
-          </div></div>
+            <div class="shop-foot"><span class="reward">💰 500 鬼晶</span><button class="btn" onclick="buyItem('药片',500,1500)">购买</button></div>
+          </div>
+          <div class="shop-item">
+            <div class="shop-top"><h3>☠️ 爆炸丸</h3><span class="tag gold">稀有</span></div>
+            <div class="shop-desc">使用后永久增加 5000 战力。</div>
+            <div class="shop-foot"><span class="reward gold">💰 1500 鬼晶</span><button class="btn btn-gold" onclick="buyItem('爆炸丸',1500,5000)">购买</button></div>
+          </div>
           <div class="shop-item">
             <div class="shop-top"><h3>🔮 咒印残页</h3><span class="tag purple">史诗</span></div>
             <div class="shop-desc">使用后永久增加 20000 战力。</div>
@@ -592,306 +598,8 @@ const MQTT_ROOM      = 'xys_ghost_v1';
 const TOPIC_WORLD    = 'xys/' + MQTT_ROOM + '/world';
 const TOPIC_PRESENCE = 'xys/' + MQTT_ROOM + '/presence';
 const TOPIC_DM       = 'xys/' + MQTT_ROOM + '/dm/';
-const TOPIC_NAME     = 'xys/' + MQTT_ROOM + '/name/';save();
-  } else if(d.type === 'friend_req'){
-    me.friendReq = me.friendReq||[];
-    if(me.friendReq.some(r=>r.n===from)) return;
-    me.friendReq.push({n:from, p:Number(d.power)||100, t:Date.now()});
-    save(); toast('＋ ' + from + ' 想加你为好友');
-    if(document.getElementById('linkModal').classList.contains('show')) renderLinkModal();
-  } else if(d.type === 'friend_ok'){
-    addFriendLocal(from, d.power);
-    toast('✅ ' + from + ' 通过了你的好友申请');
-  } else if(d.type === 'friend_no'){
-    me.friendSent = (me.friendSent||[]).filter(n=>n!==from);
-    save(); toast('✖ ' + from + ' 拒绝了你的好友申请');
-  }
-}
-function addFriendLocal(name, power){
-  if(!name || name === me.name) return;
-  ensureAccount(name, power);
-  me.network = me.network||[];
-  const rec = me.network.find(x=>x.n===name);
-  if(rec){ if(power) rec.p = Number(power)||rec.p; }
-  else me.network.push({n:name, p:Number(power)||100, t:Date.now()});
-  me.friendReq = (me.friendReq||[]).filter(r=>r.n!==name);
-  me.friendSent = (me.friendSent||[]).filter(n=>n!==name);
-  save();
-  if(document.getElementById('linkModal').classList.contains('show')) renderLinkModal();
-  renderPrivateList();
-}
-function sendFriendReq(){
-  const name = ($('#linkInput').value||'').trim();
-  if(!name) return toast('请输入对方的名字');
-  if(name === me.name) return toast('不能加自己');
-  if((me.network||[]).some(x=>x.n===name)) return toast('已经是好友了');
-  if((me.friendSent||[]).includes(name)) return toast('申请已发过，等对方上线处理');
-  if(!mqttReady) return toast('还没联机，稍后再试');
-  if(!publishDm(name, {type:'friend_req', from:me.name, power:me.power, time:Date.now()})) return;
-  me.friendSent = me.friendSent||[]; me.friendSent.push(name);
-  $('#linkInput').value=''; save(); renderLinkModal();
-  toast('申请已发出，对方在线才能收到');
-}
-function acceptFriend(name){
-  const rec = (me.friendReq||[]).find(r=>r.n===name);
-  publishDm(name, {type:'friend_ok', from:me.name, power:me.power, time:Date.now()});
-  addFriendLocal(name, rec ? rec.p : 100);
-  toast('已添加 ' + name + ' 为好友');
-}
-function rejectFriend(name){
-  publishDm(name, {type:'friend_no', from:me.name, time:Date.now()});
-  me.friendReq = (me.friendReq||[]).filter(r=>r.n!==name);
-  save(); renderLinkModal(); toast('已拒绝');
-}
-function removeFriend(name){
-  me.network = (me.network||[]).filter(x=>x.n!==name);
-  save(); renderLinkModal(); toast('已移除好友');
-}
-function updateOnlineCount(){
-  const now = Date.now();
-  const names = Object.keys(onlineSet).filter(n => now - onlineSet[n] < 70000);
-  if(me && !names.includes(me.name)) names.push(me.name);
-  if(mqttReady) setNetState('ok', names.length);
-}
-setInterval(()=>{ if(me) updateOnlineCount(); }, 15000);
-
-function avatarInnerHTML(a){ if(a && String(a).startsWith('data:')) return {style:`background-image:url('${a}')`, text:''}; return {style:'', text: a || '👻'}; }
-function titleOf(power){
-  if(power>=80000) return '九咒 · 传说';
-  if(power>=50000) return '七咒 · 恐怖';
-  if(power>=30000) return '六咒 · 禁忌';
-  if(power>=15000) return '四咒 · 危险';
-  if(power>=8000) return '三咒 · 精锐';
-  if(power>=3000) return '二咒 · 老练';
-  if(power>=1000) return '一咒 · 入门';
-  return '零咒 · 萌新';
-}
-function isSpecial(acc){ return acc && (acc.role==='npc' || acc.role==='admin'); }
-
-function doLogin(){
-  const name = $('#loginName').value.trim(), pass = $('#loginPass').value;
-  if(!name) return toast('请输入名字');
-  if(!pass) return toast('请输入密码');
-  const acc = db.accounts[name];
-  if(acc){
-    if(isSpecial(acc)){
-      if(pass !== MASTER_PASS) return toast('密码错误');
-      pendingAdminLogin = name;
-      $('#loginScreen').classList.add('hide');
-      $('#verifyQ').textContent = VERIFY_Q;
-      $('#verifyA').value = '';
-      $('#verifyScreen').style.display = 'flex';
-      return;
-    }
-    if(acc.pass !== pass) return toast('密码错误');
-    enterGame(name);
-  }else{
-    if(name.length>8) return toast('名字最多 8 个字');
-    if(pass.length<3) return toast('密码至少 3 位');
-    if(NPC_INFO[name] || name===ADMIN_NAME) return toast('该名字已被官方占用');
-    registerNew(name, pass);
-  }
-}
-let registering = false;
-function registerNew(name, pass){
-  if(registering) return toast('正在校验，请稍等');
-  registering = true;
-  const btn = document.querySelector('.btn-login');
-  if(btn){ btn.textContent = '校验名字中…'; btn.disabled = true; }
-  const finish = ()=>{
-    registering = false;
-    if(btn){ btn.textContent = '进 入 灵 界'; btn.disabled = false; }
-  };
-  toast('正在校验名字…');
-  probeNameFree(name, ok=>{
-    if(!ok){ finish(); return toast('「'+name+'」已被占用，若是自己的名字请先导入存档'); }
-    if(db.accounts[name]){ finish(); return toast('这个名字在本机已有账号，请直接登录'); }
-    db.accounts[name] = {
-      name, pass, role:'player', avatar:'', bio:'这个人很神秘，什么都没留下。',
-      lv:0, crystal:200, power:100, tasksDone:0, posts:[], chats:{},
-      favs:{}, remarks:{}, follows:[], fans:[], dmCount:0, taskDone:{},
-      achievements:[], inventory:[], lastSign:'', seenTutorial:false, network:[],
-      unread:{}, friendReq:[], friendSent:[]
-    };
-    save(); finish(); enterGame(name); toast('注册成功，名字已登记');
-  });
-}
-function submitVerify(){
-  if($('#verifyA').value.trim() !== VERIFY_A) return toast('答案错误');
-  $('#verifyScreen').style.display = 'none';
-  const n = pendingAdminLogin; pendingAdminLogin = null; enterGame(n);
-}
-function cancelVerify(){ pendingAdminLogin = null; $('#verifyScreen').style.display='none'; $('#loginScreen').classList.remove('hide'); }
-
-function enterGame(name){
-  me = db.accounts[name];
-  if(!me.network) me.network=[];
-  if(!me.taskDone) me.taskDone={};
-  if(!me.follows) me.follows=[];
-  if(!me.fans) me.fans=[];
-  if(!me.inventory) me.inventory=[];
-  if(!me.achievements) me.achievements=[];
-  if(!me.chats) me.chats={};
-  if(me.role===undefined) me.role='player';
-  if(me.power===undefined) me.power=100;
-  if(!me.unread) me.unread={};
-  if(!me.friendReq) me.friendReq=[];
-  if(!me.friendSent) me.friendSent=[];
-  $('#loginScreen').classList.add('hide');
-  $('#verifyScreen').style.display='none';
-  $('#app').classList.add('logged');
-  $('#topName').textContent = me.name;
-  save();
-  if(mqttReady) resubscribe();
-  else if(!mqttClient) connectMQTT();
-  renderAll();
-  if(me.role==='player' && !me.seenTutorial) setTimeout(()=>openModal('tutorialModal'), 500);
-}
-function closeTutorial(){ me.seenTutorial = true; save(); closeModal('tutorialModal'); }
-
-/* ===== 统一的弹窗入口：先渲染内容，再显示，避免互相递归 ===== */
-function openModal(id){
-  const m = document.getElementById(id);
-  if(!m) return;
-  try{
-    if(id==='avatarModal') openAvatarPicker();
-    if(id==='linkModal') renderLinkModal();
-    if(id==='databaseModal') searchDatabase();
-  }catch(e){ console.warn(e); }
-  m.classList.add('show');
-}
-
-function switchTab(name, el){
-  curView = name;
-  $$('.view').forEach(v=>v.classList.toggle('active', v.dataset.view===name));
-  $$('.tab').forEach(t=>t.classList.toggle('active', t===el));
-  renderView(name);
-}
-function switchTabByName(name){
-  const idx = ['tasks','map','rank','forum','shop','msg','profile'].indexOf(name);
-  const tabs = $$('.tab');
-  if(idx>=0 && tabs[idx]) switchTab(name, tabs[idx]);
-}
-function switchShopTab(which, el){
-  $$('.shop-tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  $('#storeContainer').style.display = which==='store'?'block':'none';
-  $('#bagContainer').style.display = which==='bag'?'block':'none';
-  if(which==='bag') renderBag();
-}
-function switchMsgTab(which, el){
-  $$('#msg .msg-tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  $('#worldContainer').style.display = which==='world'?'block':'none';
-  $('#privateContainer').style.display = which==='private'?'block':'none';
-  if(which==='private') renderPrivateList();
-}
-function switchForumTab(which, el){
-  $$('#forum .msg-tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  $('#postsWrap').style.display = which==='posts'?'block':'none';
-  $('#anonWrap').style.display = which==='anon'?'block':'none';
-}
-
-function renderView(v){
-  if(v==='tasks') renderTasks();
-  else if(v==='map') renderDungeons();
-  else if(v==='rank') renderRank();
-  else if(v==='forum') renderForum();
-  else if(v==='shop') renderShop();
-  else if(v==='msg') renderMsgs();
-  else if(v==='profile') renderProfile();
-}
-function renderAll(){
-  if(!me) return;
-  $('#topName').textContent = me.name;
-  renderTasks(); renderDungeons(); renderRank(); renderForum();
-  renderShop(); renderMsgs(); renderProfile();
-  $('#adminEntry').style.display = me.role==='admin' ? 'flex' : 'none';
-}
-function renderTasks(){
-  if(!me) return;
-  const need = 200 + me.lv*150;
-  $('#tLevel').textContent = me.lv;
-  $('#tCrystal').textContent = me.crystal;
-  $('#tPower').textContent = me.power;
-  $('#tTitle').textContent = titleOf(me.power);
-  $('#tBar').style.width = Math.min(100, Math.round(me.crystal/need*100))+'%';
-  const btn = $('#btnBreak');
-  if(me.crystal >= need){ btn.disabled=false; btn.textContent = '突 破（需 '+need+' 鬼晶）'; }
-  else { btn.disabled=true; btn.textContent = '鬼晶不足（需 '+need+'）'; }
-  const today = todayStr();
-  $('#taskList').innerHTML = TASKS.map(t=>{
-    const done = me.taskDone && me.taskDone[t.id]===today;
-    const cls = 'task' + (t.rare?' rare-task':'') + (t.danger&&!t.rare?' ghost-task':'');
-    const tagCls = t.rare?'gold':(t.danger?'red':'');
-    return `<div class="${cls}">
-      <div class="task-top"><h3>${esc(t.name)}</h3><span class="tag ${tagCls}">${esc(t.tag)}</span></div>
-      <div class="task-desc">${esc(t.desc)}</div>
-      <div class="task-foot"><span class="reward">💰 ${t.reward} 鬼晶</span>
-        <button class="btn ${done?'done':''}" ${done?'disabled':''} onclick="completeTask('${t.id}')">${done?'已完成':'完成'}</button></div>
-    </div>`;
-  }).join('');
-}
-function completeTask(id){
-  const t = TASKS.find(x=>x.id===id); if(!t) return;
-  const today = todayStr();
-  if(!me.taskDone) me.taskDone={};
-  if(me.taskDone[id]===today) return toast('今天已经完成过了');
-  me.taskDone[id] = today;
-  me.crystal += t.reward; me.tasksDone = (me.tasksDone||0)+1;
-  const bonus = Math.floor(Math.random()*40); me.power += bonus;
-  save(); renderTasks(); renderProfile();
-  toast('任务完成 +'+t.reward+' 鬼晶'+(bonus?' · 战力 +'+bonus:''));
-}
-function breakthrough(){
-  const need = 200 + me.lv*150;
-  if(me.crystal < need) return toast('鬼晶不足');
-  me.crystal -= need; me.lv += 1; me.power += 200 + me.lv*80;
-  save(); renderTasks(); renderProfile();
-  toast('突破成功！Lv.'+me.lv);
-}
-
-function renderDungeons(){
-  if(!me) return;
-  $('#dungeonList').innerHTML = DUNGEONS.map(d=>{
-    const can = me.power >= d.power*0.6;
-    return `<div class="dungeon">
-      <div class="dg-icon" style="background:radial-gradient(circle,${d.color}33,transparent);color:${d.color}">${d.icon}</div>
-      <div class="dg-main">
-        <div class="dg-name">${esc(d.name)}<span class="tag ${can?'green':'red'}">${can?'可探索':'危险'}</span></div>
-        <div class="dg-desc">${esc(d.desc)}</div>
-        <div class="dg-foot">
-          <span style="color:var(--muted)">${d.floors} 层 · 推荐战力 ${d.power}</span>
-          <button class="btn" style="background:${d.color};color:#001018" onclick="startExplore('${d.id}')">进入探索</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-function startExplore(dungeonId){
-  const d = DUNGEONS.find(x=>x.id===dungeonId); if(!d) return;
-  if(me.power < d.power*0.6){ toast('战力差距过大'); return; }
-  const maxHp = 100 + Math.floor(me.power/120);
-  explore = {dungeon:d, floor:0, hp:maxHp, maxHp, stamina:12, maxStamina:12, loot:{crystal:0,items:[],power:0}, battle:null, log:[], cleared:false, searching:false};
-  exploreLog('进入【'+d.name+'】。空气里有一股说不清的味道。');
-  renderExplore(); openModal('exploreModal');
-}
-function exploreLog(text){ if(!explore) return; explore.log.push(text); if(explore.log.length>6) explore.log = explore.log.slice(-6); }
-function renderExplore(){
-  if(!explore) return;
-  const d = explore.dungeon;
-  document.getElementById('exTitle').textContent = d.icon + ' ' + d.name;
-  document.getElementById('exFloor').textContent = '第 ' + explore.floor + ' / ' + d.floors + ' 层';
-  document.getElementById('exHpBar').style.width = Math.max(0, Math.round(explore.hp/explore.maxHp*100)) + '%';
-  document.getElementById('exHpText').textContent = 'HP ' + Math.max(0,explore.hp) + ' / ' + explore.maxHp;
-  document.getElementById('exStaBar').style.width = Math.max(0, Math.round(explore.stamina/explore.maxStamina*100)) + '%';
-  document.getElementById('exStaText').textContent = '体力 ' + explore.stamina + ' / ' + explore.maxStamina;
-  document.getElementById('exLoot').textContent = '战利品：💰'+explore.loot.crystal+' · 战力 +'+explore.loot.power+' · 道具 '+explore.loot.items.length;
-  const logEl = document.getElementById('exLog');
-  logEl.innerHTML = explore.log.map(t=>`<div style="margin-bottom:4px">· ${esc(t)}</div>`).join('');
-  logEl.scrollTop = logEl.scrollHeight;
-  const panel = document.getElementById('exPanel');let mqttClient = null, mqttReady = false, presenceTimer = null, brokerIdx = 0, connectFallback = null;
+const TOPIC_NAME     = 'xys/' + MQTT_ROOM + '/name/';
+let mqttClient = null, mqttReady = false, presenceTimer = null, brokerIdx = 0, connectFallback = null;
 const onlineSet = {};
 
 const NPC_INFO = {
@@ -1190,7 +898,308 @@ function handleIncoming(d){
     if(chatOpen) renderChatMessages();
     else { me.unread = me.unread||{}; me.unread[from] = (me.unread[from]||0)+1; }
     if(curView === 'msg') renderPrivateList();
-    toast('💬 ' + from + '：' + text.slice(0,16));if(explore.battle){ renderBattlePanel(panel); return; }
+    toast('💬 ' + from + '：' + text.slice(0,16));
+    save();
+  } else if(d.type === 'friend_req'){
+    me.friendReq = me.friendReq||[];
+    if(me.friendReq.some(r=>r.n===from)) return;
+    me.friendReq.push({n:from, p:Number(d.power)||100, t:Date.now()});
+    save(); toast('＋ ' + from + ' 想加你为好友');
+    if(document.getElementById('linkModal').classList.contains('show')) renderLinkModal();
+  } else if(d.type === 'friend_ok'){
+    addFriendLocal(from, d.power);
+    toast('✅ ' + from + ' 通过了你的好友申请');
+  } else if(d.type === 'friend_no'){
+    me.friendSent = (me.friendSent||[]).filter(n=>n!==from);
+    save(); toast('✖ ' + from + ' 拒绝了你的好友申请');
+  }
+}
+function addFriendLocal(name, power){
+  if(!name || name === me.name) return;
+  ensureAccount(name, power);
+  me.network = me.network||[];
+  const rec = me.network.find(x=>x.n===name);
+  if(rec){ if(power) rec.p = Number(power)||rec.p; }
+  else me.network.push({n:name, p:Number(power)||100, t:Date.now()});
+  me.friendReq = (me.friendReq||[]).filter(r=>r.n!==name);
+  me.friendSent = (me.friendSent||[]).filter(n=>n!==name);
+  save();
+  if(document.getElementById('linkModal').classList.contains('show')) renderLinkModal();
+  renderPrivateList();
+}
+function sendFriendReq(){
+  const name = ($('#linkInput').value||'').trim();
+  if(!name) return toast('请输入对方的名字');
+  if(name === me.name) return toast('不能加自己');
+  if((me.network||[]).some(x=>x.n===name)) return toast('已经是好友了');
+  if((me.friendSent||[]).includes(name)) return toast('申请已发过，等对方上线处理');
+  if(!mqttReady) return toast('还没联机，稍后再试');
+  if(!publishDm(name, {type:'friend_req', from:me.name, power:me.power, time:Date.now()})) return;
+  me.friendSent = me.friendSent||[]; me.friendSent.push(name);
+  $('#linkInput').value=''; save(); renderLinkModal();
+  toast('申请已发出，对方在线才能收到');
+}
+function acceptFriend(name){
+  const rec = (me.friendReq||[]).find(r=>r.n===name);
+  publishDm(name, {type:'friend_ok', from:me.name, power:me.power, time:Date.now()});
+  addFriendLocal(name, rec ? rec.p : 100);
+  toast('已添加 ' + name + ' 为好友');
+}
+function rejectFriend(name){
+  publishDm(name, {type:'friend_no', from:me.name, time:Date.now()});
+  me.friendReq = (me.friendReq||[]).filter(r=>r.n!==name);
+  save(); renderLinkModal(); toast('已拒绝');
+}
+function removeFriend(name){
+  me.network = (me.network||[]).filter(x=>x.n!==name);
+  save(); renderLinkModal(); toast('已移除好友');
+}
+function updateOnlineCount(){
+  const now = Date.now();
+  const names = Object.keys(onlineSet).filter(n => now - onlineSet[n] < 70000);
+  if(me && !names.includes(me.name)) names.push(me.name);
+  if(mqttReady) setNetState('ok', names.length);
+}
+setInterval(()=>{ if(me) updateOnlineCount(); }, 15000);
+
+function avatarInnerHTML(a){ if(a && String(a).startsWith('data:')) return {style:`background-image:url('${a}')`, text:''}; return {style:'', text: a || '👻'}; }
+function titleOf(power){
+  if(power>=80000) return '九咒 · 传说';
+  if(power>=50000) return '七咒 · 恐怖';
+  if(power>=30000) return '六咒 · 禁忌';
+  if(power>=15000) return '四咒 · 危险';
+  if(power>=8000) return '三咒 · 精锐';
+  if(power>=3000) return '二咒 · 老练';
+  if(power>=1000) return '一咒 · 入门';
+  return '零咒 · 萌新';
+}
+function isSpecial(acc){ return acc && (acc.role==='npc' || acc.role==='admin'); }
+
+function doLogin(){
+  const name = $('#loginName').value.trim(), pass = $('#loginPass').value;
+  if(!name) return toast('请输入名字');
+  if(!pass) return toast('请输入密码');
+  const acc = db.accounts[name];
+  if(acc){
+    if(isSpecial(acc)){
+      if(pass !== MASTER_PASS) return toast('密码错误');
+      pendingAdminLogin = name;
+      $('#loginScreen').classList.add('hide');
+      $('#verifyQ').textContent = VERIFY_Q;
+      $('#verifyA').value = '';
+      $('#verifyScreen').style.display = 'flex';
+      return;
+    }
+    if(acc.pass !== pass) return toast('密码错误');
+    enterGame(name);
+  }else{
+    if(name.length>8) return toast('名字最多 8 个字');
+    if(pass.length<3) return toast('密码至少 3 位');
+    if(NPC_INFO[name] || name===ADMIN_NAME) return toast('该名字已被官方占用');
+    registerNew(name, pass);
+  }
+}
+let registering = false;
+function registerNew(name, pass){
+  if(registering) return toast('正在校验，请稍等');
+  registering = true;
+  const btn = document.querySelector('.btn-login');
+  if(btn){ btn.textContent = '校验名字中…'; btn.disabled = true; }
+  const finish = ()=>{
+    registering = false;
+    if(btn){ btn.textContent = '进 入 灵 界'; btn.disabled = false; }
+  };
+  toast('正在校验名字…');
+  probeNameFree(name, ok=>{
+    if(!ok){ finish(); return toast('「'+name+'」已被占用，若是自己的名字请先导入存档'); }
+    if(db.accounts[name]){ finish(); return toast('这个名字在本机已有账号，请直接登录'); }
+    db.accounts[name] = {
+      name, pass, role:'player', avatar:'', bio:'这个人很神秘，什么都没留下。',
+      lv:0, crystal:200, power:100, tasksDone:0, posts:[], chats:{},
+      favs:{}, remarks:{}, follows:[], fans:[], dmCount:0, taskDone:{},
+      achievements:[], inventory:[], lastSign:'', seenTutorial:false, network:[],
+      unread:{}, friendReq:[], friendSent:[]
+    };
+    save(); finish(); enterGame(name); toast('注册成功，名字已登记');
+  });
+}
+function submitVerify(){
+  if($('#verifyA').value.trim() !== VERIFY_A) return toast('答案错误');
+  $('#verifyScreen').style.display = 'none';
+  const n = pendingAdminLogin; pendingAdminLogin = null; enterGame(n);
+}
+function cancelVerify(){ pendingAdminLogin = null; $('#verifyScreen').style.display='none'; $('#loginScreen').classList.remove('hide'); }
+
+function enterGame(name){
+  me = db.accounts[name];
+  if(!me.network) me.network=[];
+  if(!me.taskDone) me.taskDone={};
+  if(!me.follows) me.follows=[];
+  if(!me.fans) me.fans=[];
+  if(!me.inventory) me.inventory=[];
+  if(!me.achievements) me.achievements=[];
+  if(!me.chats) me.chats={};
+  if(me.role===undefined) me.role='player';
+  if(me.power===undefined) me.power=100;
+  if(!me.unread) me.unread={};
+  if(!me.friendReq) me.friendReq=[];
+  if(!me.friendSent) me.friendSent=[];
+  $('#loginScreen').classList.add('hide');
+  $('#verifyScreen').style.display='none';
+  $('#app').classList.add('logged');
+  $('#topName').textContent = me.name;
+  save();
+  if(mqttReady) resubscribe();
+  else if(!mqttClient) connectMQTT();
+  renderAll();
+  if(me.role==='player' && !me.seenTutorial) setTimeout(()=>openModal('tutorialModal'), 500);
+}
+function closeTutorial(){ me.seenTutorial = true; save(); closeModal('tutorialModal'); }
+
+/* ===== 统一的弹窗入口：先渲染内容，再显示，避免互相递归 ===== */
+function openModal(id){
+  const m = document.getElementById(id);
+  if(!m) return;
+  try{
+    if(id==='avatarModal') openAvatarPicker();
+    if(id==='linkModal') renderLinkModal();
+    if(id==='databaseModal') searchDatabase();
+  }catch(e){ console.warn(e); }
+  m.classList.add('show');
+}
+
+function switchTab(name, el){
+  curView = name;
+  $$('.view').forEach(v=>v.classList.toggle('active', v.dataset.view===name));
+  $$('.tab').forEach(t=>t.classList.toggle('active', t===el));
+  renderView(name);
+}
+function switchTabByName(name){
+  const idx = ['tasks','map','rank','forum','shop','msg','profile'].indexOf(name);
+  const tabs = $$('.tab');
+  if(idx>=0 && tabs[idx]) switchTab(name, tabs[idx]);
+}
+function switchShopTab(which, el){
+  $$('.shop-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  $('#storeContainer').style.display = which==='store'?'block':'none';
+  $('#bagContainer').style.display = which==='bag'?'block':'none';
+  if(which==='bag') renderBag();
+}
+function switchMsgTab(which, el){
+  $$('#msg .msg-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  $('#worldContainer').style.display = which==='world'?'block':'none';
+  $('#privateContainer').style.display = which==='private'?'block':'none';
+  if(which==='private') renderPrivateList();
+}
+function switchForumTab(which, el){
+  $$('#forum .msg-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  $('#postsWrap').style.display = which==='posts'?'block':'none';
+  $('#anonWrap').style.display = which==='anon'?'block':'none';
+}
+
+function renderView(v){
+  if(v==='tasks') renderTasks();
+  else if(v==='map') renderDungeons();
+  else if(v==='rank') renderRank();
+  else if(v==='forum') renderForum();
+  else if(v==='shop') renderShop();
+  else if(v==='msg') renderMsgs();
+  else if(v==='profile') renderProfile();
+}
+function renderAll(){
+  if(!me) return;
+  $('#topName').textContent = me.name;
+  renderTasks(); renderDungeons(); renderRank(); renderForum();
+  renderShop(); renderMsgs(); renderProfile();
+  $('#adminEntry').style.display = me.role==='admin' ? 'flex' : 'none';
+}
+function renderTasks(){
+  if(!me) return;
+  const need = 200 + me.lv*150;
+  $('#tLevel').textContent = me.lv;
+  $('#tCrystal').textContent = me.crystal;
+  $('#tPower').textContent = me.power;
+  $('#tTitle').textContent = titleOf(me.power);
+  $('#tBar').style.width = Math.min(100, Math.round(me.crystal/need*100))+'%';
+  const btn = $('#btnBreak');
+  if(me.crystal >= need){ btn.disabled=false; btn.textContent = '突 破（需 '+need+' 鬼晶）'; }
+  else { btn.disabled=true; btn.textContent = '鬼晶不足（需 '+need+'）'; }
+  const today = todayStr();
+  $('#taskList').innerHTML = TASKS.map(t=>{
+    const done = me.taskDone && me.taskDone[t.id]===today;
+    const cls = 'task' + (t.rare?' rare-task':'') + (t.danger&&!t.rare?' ghost-task':'');
+    const tagCls = t.rare?'gold':(t.danger?'red':'');
+    return `<div class="${cls}">
+      <div class="task-top"><h3>${esc(t.name)}</h3><span class="tag ${tagCls}">${esc(t.tag)}</span></div>
+      <div class="task-desc">${esc(t.desc)}</div>
+      <div class="task-foot"><span class="reward">💰 ${t.reward} 鬼晶</span>
+        <button class="btn ${done?'done':''}" ${done?'disabled':''} onclick="completeTask('${t.id}')">${done?'已完成':'完成'}</button></div>
+    </div>`;
+  }).join('');
+}
+function completeTask(id){
+  const t = TASKS.find(x=>x.id===id); if(!t) return;
+  const today = todayStr();
+  if(!me.taskDone) me.taskDone={};
+  if(me.taskDone[id]===today) return toast('今天已经完成过了');
+  me.taskDone[id] = today;
+  me.crystal += t.reward; me.tasksDone = (me.tasksDone||0)+1;
+  const bonus = Math.floor(Math.random()*40); me.power += bonus;
+  save(); renderTasks(); renderProfile();
+  toast('任务完成 +'+t.reward+' 鬼晶'+(bonus?' · 战力 +'+bonus:''));
+}
+function breakthrough(){
+  const need = 200 + me.lv*150;
+  if(me.crystal < need) return toast('鬼晶不足');
+  me.crystal -= need; me.lv += 1; me.power += 200 + me.lv*80;
+  save(); renderTasks(); renderProfile();
+  toast('突破成功！Lv.'+me.lv);
+}
+
+function renderDungeons(){
+  if(!me) return;
+  $('#dungeonList').innerHTML = DUNGEONS.map(d=>{
+    const can = me.power >= d.power*0.6;
+    return `<div class="dungeon">
+      <div class="dg-icon" style="background:radial-gradient(circle,${d.color}33,transparent);color:${d.color}">${d.icon}</div>
+      <div class="dg-main">
+        <div class="dg-name">${esc(d.name)}<span class="tag ${can?'green':'red'}">${can?'可探索':'危险'}</span></div>
+        <div class="dg-desc">${esc(d.desc)}</div>
+        <div class="dg-foot">
+          <span style="color:var(--muted)">${d.floors} 层 · 推荐战力 ${d.power}</span>
+          <button class="btn" style="background:${d.color};color:#001018" onclick="startExplore('${d.id}')">进入探索</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function startExplore(dungeonId){
+  const d = DUNGEONS.find(x=>x.id===dungeonId); if(!d) return;
+  if(me.power < d.power*0.6){ toast('战力差距过大'); return; }
+  const maxHp = 100 + Math.floor(me.power/120);
+  explore = {dungeon:d, floor:0, hp:maxHp, maxHp, stamina:12, maxStamina:12, loot:{crystal:0,items:[],power:0}, battle:null, log:[], cleared:false, searching:false};
+  exploreLog('进入【'+d.name+'】。空气里有一股说不清的味道。');
+  renderExplore(); openModal('exploreModal');
+}
+function exploreLog(text){ if(!explore) return; explore.log.push(text); if(explore.log.length>6) explore.log = explore.log.slice(-6); }
+function renderExplore(){
+  if(!explore) return;
+  const d = explore.dungeon;
+  document.getElementById('exTitle').textContent = d.icon + ' ' + d.name;
+  document.getElementById('exFloor').textContent = '第 ' + explore.floor + ' / ' + d.floors + ' 层';
+  document.getElementById('exHpBar').style.width = Math.max(0, Math.round(explore.hp/explore.maxHp*100)) + '%';
+  document.getElementById('exHpText').textContent = 'HP ' + Math.max(0,explore.hp) + ' / ' + explore.maxHp;
+  document.getElementById('exStaBar').style.width = Math.max(0, Math.round(explore.stamina/explore.maxStamina*100)) + '%';
+  document.getElementById('exStaText').textContent = '体力 ' + explore.stamina + ' / ' + explore.maxStamina;
+  document.getElementById('exLoot').textContent = '战利品：💰'+explore.loot.crystal+' · 战力 +'+explore.loot.power+' · 道具 '+explore.loot.items.length;
+  const logEl = document.getElementById('exLog');
+  logEl.innerHTML = explore.log.map(t=>`<div style="margin-bottom:4px">· ${esc(t)}</div>`).join('');
+  logEl.scrollTop = logEl.scrollHeight;
+  const panel = document.getElementById('exPanel');
+  if(explore.battle){ renderBattlePanel(panel); return; }
   if(explore.floor >= d.floors && !explore.cleared){
     panel.innerHTML = `<div style="text-align:center;padding:10px 0">
       <div style="font-size:14px;color:var(--gold);margin-bottom:10px">🏆 已到达最深处</div>
@@ -1398,7 +1407,7 @@ function renderForum(){
   $('#anonList').innerHTML = anon.map(q=>`<div class="post" onclick="openAnon('${q.id}')">
     <h3>❓ ${esc(q.text)}</h3>
     <div class="pmeta"><span class="ptag" style="color:var(--purple);background:rgba(168,85,247,.14)">匿名问答</span><span>${(q.answers||[]).length} 条匿名回答</span><span>${timeStr(q.time)}</span>${me.role==='admin'?`<span class="anon-owner">提问者：${esc(q.author)}</span>`:''}</div>
-  </div>`).join('') ;
+  </div>`).join('') || '<div class="empty">还没有匿名提问</div>';
 }
 function openPostEditor(){ pendingPostImg=''; $('#newPostTitle').value=''; $('#newPostContent').value=''; $('#newPostTag').value=''; $('#postImgPreview').innerHTML=''; openModal('postEditorModal'); }
 function handlePostImage(e){
@@ -1489,7 +1498,8 @@ function renderBag(){
   const inv = me.inventory || []; const counts = {};
   inv.forEach(n=>counts[n]=(counts[n]||0)+1);
   const keys = Object.keys(counts);
-  $('#bagList').innerHTML = keys.length ? keys.map(k=>`<div class="shop-item"><div class="shop-top"><h3>${esc(k)}</h3><span class="tag">×${counts[k]}</span></div>
+  $('#bagList').innerHTML = keys.length ? keys.map(k=>`<div class="shop-item">
+    <div class="shop-top"><h3>${esc(k)}</h3><span class="tag">×${counts[k]}</span></div>
     <div class="shop-desc">使用后可提升战力。</div>
     <div class="shop-foot"><span class="reward">永久战力加成</span>
       <button class="btn btn-green" onclick="useItem('${esc(k)}')">使用</button></div>
