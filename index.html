@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>鬼灵</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#05070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="鬼灵">
+<style>
+:root{--bg:#05070c;--line:rgba(120,200,255,.13);--cyan:#2ee6ff;--purple:#a855f7;--text:#e8f1ff;--muted:#7d8ba3;--green:#3ef2a1;--danger:#ff4d6d;--gold:#ffd166;--pink:#ff7eb6;--blue:#4d7cff}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+body{color:var(--text);background:#05070c;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:-webkit-fill-available;padding:8px;overflow:hidden}
+.app{position:relative;width:100%;max-width:400px;height:calc(100vh - 16px);height:calc(-webkit-fill-available - 16px);display:flex;flex-direction:column;background:linear-gradient(180deg,#0a1018,#05070c);border:1px solid rgba(120,200,255,.18);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom);z-index:1}
+.splash{position:absolute;inset:0;z-index:300;background:#05070c;display:flex;align-items:center;justify-content:center;transition:opacity .8s}
+.splash.hide{opacity:0;pointer-events:none}
+@keyframes sp{0%{opacity:0;transform:scale(.85)}40%{opacity:1;transform:scale(1)}100%{opacity:1}}
+.login-screen{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#101a2c,#05070c 70%);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;transition:opacity .4s}
+.login-screen.hide{opacity:0;pointer-events:none}
+.login-box{width:100%;max-width:300px;text-align:center;background:rgba(18,24,38,.95);padding:28px 20px;border-radius:20px;border:1px solid var(--line);box-shadow:0 0 40px rgba(46,230,255,.1)}
+.login-logo{font-size:46px;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(46,230,255,.7))}
+.login-title{font-size:24px;font-weight:800;letter-spacing:.22em;margin-bottom:24px;color:var(--cyan);text-shadow:0 0 16px rgba(46,230,255,.6)}
+.input-name{width:100%;background:#05070c;border:1px solid var(--line);border-radius:10px;padding:13px;color:#fff;font-size:16px;text-align:center;outline:none;margin-bottom:12px}
+.input-name:focus{border-color:var(--cyan)}
+.btn-login{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--cyan),#4d7cff);color:#001018;font-size:15px;font-weight:800;letter-spacing:.2em;cursor:pointer}
+.login-tip{font-size:10.5px;color:var(--muted);margin-top:14px;line-height:1.6}
+.verify-q{font-size:14px;color:var(--gold);margin-bottom:14px;line-height:1.6}
+.main-ui{display:none;flex-direction:column;flex:1;min-height:0}
+.logged .main-ui{display:flex}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#141c2c,#0d1420)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:rgba(46,230,255,.15);border:1px solid var(--line)}
+.brand h1{font-size:15px;letter-spacing:.16em;color:#8ef4ff}
+.status-box{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.status{font-size:11px;color:#8fb6d0;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(46,230,255,.06);cursor:pointer}
+.online-count{font-size:9px;color:var(--green);display:flex;align-items:center;gap:4px}
+.online-count::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse2 1.4s infinite}
+@keyframes pulse2{50%{opacity:.3}}
+.views{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;position:relative}
+.view{display:none}
+.view.active{display:block;animation:fadein .25s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-title{font-size:10px;letter-spacing:.22em;color:var(--muted);margin:10px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec-title span:first-child{flex:1;display:flex;gap:10px;align-items:center}
+.sec-title span:first-child::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.btn-refresh{background:rgba(46,230,255,.1);border:1px solid var(--line);color:var(--cyan);font-size:10px;padding:4px 8px;border-radius:5px;cursor:pointer}
+.user-panel{background:linear-gradient(160deg,#16203a,#121826);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:inset 0 0 30px rgba(46,230,255,.05)}
+.up-top{display:flex;justify-content:space-between;margin-bottom:10px;align-items:center}
+.up-level{font-size:16px;font-weight:700;color:var(--gold)}
+.up-crystal{font-size:13px;color:var(--cyan);font-weight:600}
+.up-bar-wrap{height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.up-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .3s}
+.up-desc{font-size:11px;color:var(--muted);margin-bottom:10px}
+.btn-break{width:100%;padding:9px;border-radius:8px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#3d1f00;font-weight:800;font-size:13px}
+.btn-break:disabled{background:rgba(255,255,255,.06);color:#55667b;cursor:not-allowed}
+.task,.shop-item,.achieve-item{position:relative;background:#121826;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.task::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:14px 0 0 14px;background:var(--cyan)}
+.task.ghost-task::before{background:var(--danger)}
+.task.rare-task{border-color:rgba(255,209,102,.4);background:linear-gradient(160deg,#1a140a,#121826)}
+.task.rare-task::before{background:var(--gold)}
+.task-top,.shop-top{display:flex;justify-content:space-between;margin-bottom:7px;gap:8px}
+.task-top h3,.shop-top h3{font-size:13.5px}
+.tag{font-size:10px;padding:2px 9px;border-radius:6px;color:var(--cyan);background:rgba(46,230,255,.1);white-space:nowrap}
+.tag.red{color:var(--danger);background:rgba(255,77,109,.14)}
+.tag.gold{color:var(--gold);background:rgba(255,209,102,.14)}
+.tag.green{color:var(--green);background:rgba(62,242,161,.14)}
+.tag.purple{color:var(--purple);background:rgba(168,85,247,.16)}
+.task-desc,.shop-desc{font-size:11.5px;color:#8fa1ba;margin-bottom:11px;line-height:1.5}
+.task-foot,.shop-foot{display:flex;justify-content:space-between;align-items:center}
+.reward{font-size:11.5px;color:var(--cyan);font-weight:600}
+.reward.gold{color:var(--gold)}
+.btn{font-size:12px;font-weight:700;padding:7px 16px;border-radius:9px;border:none;cursor:pointer;color:#04121a;background:var(--cyan)}
+.btn:active{opacity:.8}
+.btn.done{background:rgba(255,255,255,.05);color:var(--muted);cursor:default}
+.btn-green{background:var(--green);color:#003d1e}
+.btn-gold{background:var(--gold);color:#000}
+.btn-red{background:var(--danger);color:#fff}
+.rank{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;margin-bottom:4px;cursor:pointer;transition:.3s;border:1px solid transparent}
+.rank.top{background:linear-gradient(90deg,rgba(255,209,102,.08),transparent)}
+.rank.me{background:rgba(46,230,255,.08);border-color:rgba(46,230,255,.4)}
+.avatar{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;flex:none;font-size:17px;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#1a2638}
+.rank .no{width:24px;text-align:center;color:#5c6d85;font-weight:bold;font-size:13px}
+.rmain{flex:1;min-width:0}
+.rname{font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center}
+.lv{font-size:9.5px;color:#8fb6d0;padding:1px 6px;border-radius:5px;background:rgba(46,230,255,.1)}
+.rscore{font-size:13.5px;font-weight:700;color:#8ef4ff}
+.post{background:#121826;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:9px;cursor:pointer;position:relative}
+.post h3{font-size:13px;margin-bottom:8px;line-height:1.4;padding-right:40px}
+.pmeta{display:flex;gap:8px;font-size:10.5px;color:var(--muted);flex-wrap:wrap;align-items:center}
+.ptag{font-size:10px;padding:1.5px 8px;border-radius:5px;color:var(--cyan);background:rgba(46,230,255,.1)}
+.like-count{position:absolute;right:12px;top:12px;font-size:11px;color:var(--muted)}
+.post-img{width:100%;border-radius:10px;margin-top:9px;display:block;max-height:220px;object-fit:cover}
+.empty{text-align:center;font-size:12px;color:var(--muted);padding:24px 0}
+.msg-tabs,.shop-tabs{display:flex;gap:10px;margin-bottom:14px}
+.msg-tab,.shop-tab{flex:1;text-align:center;padding:8px;background:#121826;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px;cursor:pointer;transition:.2s}
+.msg-tab.active,.shop-tab.active{background:rgba(46,230,255,.15);color:var(--cyan);border-color:var(--cyan)}
+#worldMessages{height:calc(100vh - 300px);overflow-y:auto;background:#05070c;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+.world-msg{font-size:12px;line-height:1.4;color:#b0c4de;word-wrap:break-word}
+.world-msg .name{color:var(--gold);margin-right:5px}
+.world-msg .name.system{color:var(--danger)}
+.world-input{display:flex;gap:8px;margin-top:10px}
+.msg-item{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
+.msg-avatar{width:44px;height:44px;border-radius:11px;background-size:cover;background-position:center;flex:none;background-color:#1a2638;display:grid;place-items:center;font-size:22px}
+.msg-info{flex:1;min-width:0}
+.msg-name{font-size:14px;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.msg-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;background:var(--danger);border-radius:50%}
+.profile-header{text-align:center;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.profile-avatar{width:76px;height:76px;border-radius:50%;margin:0 auto 14px;background:#121826;display:grid;place-items:center;font-size:38px;cursor:pointer;border:2px solid var(--cyan);background-size:cover;background-position:center;box-shadow:0 0 24px rgba(46,230,255,.3)}
+.profile-name{font-size:19px;font-weight:800;letter-spacing:2px}
+.profile-title{font-size:12px;color:var(--gold);margin-top:5px}
+.profile-bio{font-size:11.5px;color:var(--muted);margin-top:8px;padding:0 14px;line-height:1.6}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stats-grid.three{grid-template-columns:1fr 1fr 1fr}
+.stat-box{background:#121826;border:1px solid var(--line);padding:12px;border-radius:12px;text-align:center}
+.stat-val{font-size:16px;font-weight:700;color:var(--cyan)}
+.stat-label{font-size:10px;color:var(--muted);margin-top:4px}
+.sign-in-box{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#1a140a,#121826);border:1px solid rgba(255,209,102,.3);border-radius:12px;padding:14px;margin-bottom:14px}
+.sign-in-title{font-size:13px;color:var(--gold);font-weight:700}
+.sign-in-desc{font-size:10.5px;color:var(--muted);margin-top:3px}
+.btn-sign{background:var(--gold);color:#000;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+.btn-sign:disabled{background:#3a3a3a;color:#888;cursor:not-allowed}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.archive-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#16203a,#121826);border:1px solid var(--line);padding:14px;border-radius:12px;cursor:pointer;text-align:center}
+.archive-btn h4{font-size:13.5px;color:#fff;margin-bottom:5px}
+.archive-btn span{font-size:11px;color:var(--muted)}
+.tabbar{display:grid;grid-template-columns:repeat(7,1fr);padding:6px 0;border-top:1px solid var(--line);background:#090d16;z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#5c6d85;font-size:8.5px;cursor:pointer;position:relative;padding:4px 0}
+.tab.active{color:var(--cyan)}
+.tab .t-ico{font-size:15px;line-height:1}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.9);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{background:#121826;border:1px solid var(--cyan);border-radius:15px;width:100%;max-width:320px;padding:18px;display:flex;flex-direction:column;max-height:86%;overflow-y:auto}
+.modal-box h3{font-size:16px;margin-bottom:10px}
+.modal-input{width:100%;background:#05070c;border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff;font-size:15px;margin-bottom:12px;outline:none}
+.modal-input:focus{border-color:var(--cyan)}
+.pd-content{font-size:13.5px;line-height:1.7;color:#b0c4de;margin-bottom:14px;white-space:pre-wrap}
+.btn-like{background:#05070c;border:1px solid var(--line);color:var(--text);padding:8px 20px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;width:100%;margin-bottom:10px}
+.btn-like.liked{background:rgba(255,77,109,.15);border-color:var(--danger);color:var(--danger)}
+.avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.avatar-opt{font-size:24px;text-align:center;padding:10px;background:#05070c;border:1px solid var(--line);border-radius:8px;cursor:pointer;background-size:cover;background-position:center;height:56px;display:grid;place-items:center}
+.btn-upload{display:block;width:100%;text-align:center;background:rgba(46,230,255,.15);color:var(--cyan);border:1px dashed var(--cyan);padding:12px;border-radius:8px;font-size:14px;cursor:pointer;margin-bottom:14px;font-weight:bold}
+.list-scroll{max-height:60vh;overflow-y:auto}
+.archive-item{display:flex;gap:12px;padding:12px;background:#05070c;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;align-items:center}
+.archive-item .avatar{width:40px;height:40px;font-size:20px}
+.archive-info{flex:1;min-width:0}
+.archive-name{font-size:14px;font-weight:bold;margin-bottom:4px;color:#fff}
+.archive-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.chat-box{height:70vh;display:flex;flex-direction:column;border-color:var(--purple)}
+.chat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+#chatMessages{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:#05070c;border-radius:8px;margin-bottom:10px}
+.msg{max-width:80%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.4;word-wrap:break-word}
+.msg-left{background:#1a2638;align-self:flex-start;border-bottom-left-radius:2px}
+.msg-right{background:var(--cyan);color:#000;align-self:flex-end;border-bottom-right-radius:2px}
+.chat-input-wrap{display:flex;gap:10px}
+.lucky-box{background:linear-gradient(135deg,#2a1a3a,#121826);border:1px solid var(--purple);border-radius:14px;padding:18px;text-align:center;margin-bottom:14px;box-shadow:0 0 24px rgba(168,85,247,.15)}
+.lucky-box h3{color:var(--gold);font-size:18px;margin-bottom:5px}
+.lucky-box p{font-size:12px;color:var(--muted);margin-bottom:14px}
+.lucky-btn{background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#000;font-weight:bold;font-size:16px;padding:11px 28px;border-radius:999px;border:none;cursor:pointer;box-shadow:0 0 15px rgba(255,209,102,.4)}
+.lucky-result{margin-top:14px;font-size:14px;font-weight:bold;color:var(--cyan);min-height:20px}
+.achieve-item{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.achieve-title{font-size:14px;font-weight:bold;color:#fff;margin-bottom:4px}
+.achieve-desc{font-size:11px;color:var(--muted)}
+.tut-box{border-color:var(--gold);background:linear-gradient(180deg,#1a1a1a,#121826)}
+.tut-title{color:var(--gold);text-align:center;font-size:19px;margin-bottom:14px;text-shadow:0 0 10px rgba(255,209,102,.5)}
+.tut-step{background:#05070c;padding:11px;border-radius:8px;margin-bottom:9px;border-left:3px solid var(--cyan)}
+.tut-step h4{font-size:13.5px;color:var(--cyan);margin-bottom:5px}
+.tut-step p{font-size:12px;color:#b0c4de;line-height:1.5}
+.toast{position:absolute;left:50%;bottom:82px;transform:translate(-50%,12px);padding:9px 20px;border-radius:999px;font-size:12px;background:#121826;border:1px solid var(--cyan);opacity:0;transition:.3s;pointer-events:none;z-index:999;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.dungeon{position:relative;display:flex;gap:12px;background:linear-gradient(160deg,#16203a,#121826);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;overflow:hidden}
+.dungeon::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(46,230,255,.14),transparent 70%)}
+.dg-icon{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:28px;flex:none;border:1px solid var(--line)}
+.dg-main{flex:1;min-width:0}
+.dg-name{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.dg-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:8px}
+.dg-foot{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.admin-sec{background:#05070c;border:1px solid var(--line);border-radius:10px;padding:11px;margin-bottom:11px}
+.admin-sec h4{font-size:12.5px;color:var(--gold);margin-bottom:9px}
+.anon-owner{font-size:10px;color:var(--danger)}
+.about-text{font-size:12px;color:#b0c4de;line-height:1.85;margin-bottom:14px}
+.link-code{word-break:break-all;font-size:10.5px;color:var(--green);background:#05070c;padding:10px;border-radius:8px;border:1px solid var(--line);margin-bottom:10px;line-height:1.5;max-height:110px;overflow:auto}
+#exHpBar,#exStaBar{transition:width .3s}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="splash" id="splash">
+    <img src="./icon.png" style="width:160px;height:auto;animation:sp 2s ease-in-out;" alt="鬼灵">
+  </div>
+
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <div class="login-logo">👻</div>
+      <div class="login-title">鬼 灵</div>
+      <input id="loginName" class="input-name" placeholder="输入名字（新名字自动注册）" maxlength="8">
+      <input id="loginPass" class="input-name" type="password" placeholder="输入密码">
+      <button class="btn-login" onclick="doLogin()">进 入 灵 界</button>
+      <div class="login-tip">同一名字+密码可在任意设备登录<br>NPC / 管理员账号请使用专属验证码</div>
+    </div>
+  </div>
+
+  <div class="login-screen" id="verifyScreen" style="display:none">
+    <div class="login-box">
+      <div class="login-logo">🔐</div>
+      <div class="login-title" style="font-size:17px">身 份 验 证</div>
+      <div class="verify-q" id="verifyQ"></div>
+      <input id="verifyA" class="input-name" placeholder="输入答案">
+      <button class="btn-login" onclick="submitVerify()">验 证</button>
+      <button class="btn" style="width:100%;margin-top:10px;background:#2a3346;color:#fff" onclick="cancelVerify()">返 回</button>
+    </div>
+  </div>
+
+  <div class="main-ui" id="mainUI">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" style="padding:0;overflow:hidden;"><img src="./icon.png" style="width:100%;height:100%;object-fit:cover;border-radius:11px;" alt="logo"></div>
+        <h1>鬼灵</h1>
+      </div>
+      <div class="status-box">
+        <div class="status" id="topName" onclick="switchTabByName('profile')">未登录</div>
+        <div class="online-count" id="topOnline">在线 --</div>
+      </div>
+    </div>
+
+    <div class="views">
+      <section class="view active" data-view="tasks">
+        <div class="user-panel">
+          <div class="up-top">
+            <div class="up-level">Lv.<span id="tLevel">0</span></div>
+            <div class="up-crystal">💰 <span id="tCrystal">0</span> 鬼晶</div>
+          </div>
+          <div class="up-bar-wrap"><div class="up-bar" id="tBar"></div></div>
+          <div class="up-desc">战力 <b id="tPower" style="color:#8ef4ff">100</b> · <span id="tTitle">零咒 · 萌新</span></div>
+          <button class="btn-break" id="btnBreak" onclick="breakthrough()">突 破（需 200 鬼晶）</button>
+        </div>
+        <div class="sec-title"><span>每日任务</span><span class="btn-refresh" onclick="renderTasks()">刷新</span></div>
+        <div id="taskList"></div>
+      </section>
+
+      <section class="view" data-view="map">
+        <div class="sec-title"><span>灵异副本地图</span><span style="font-size:10px;color:var(--danger)">战力不足慎入</span></div>
+        <div id="dungeonList"></div>
+      </section>
+
+      <section class="view" data-view="rank">
+        <div class="sec-title"><span>灵界实力排行榜</span><span style="font-size:10px;color:var(--muted)">实时更新</span></div>
+        <div id="rankList"></div>
+      </section>
+
+      <section class="view" data-view="forum">
+        <div class="msg-tabs">
+          <div class="msg-tab active" onclick="switchForumTab('posts',this)">📝 帖子</div>
+          <div class="msg-tab" onclick="switchForumTab('anon',this)">❓ 匿名问答</div>
+        </div>
+        <div id="postsWrap">
+          <button class="btn" style="width:100%;margin-bottom:12px" onclick="openPostEditor()">+ 发布新帖子</button>
+          <div id="postList"></div>
+        </div>
+        <div id="anonWrap" style="display:none">
+          <button class="btn" style="width:100%;margin-bottom:12px;background:var(--purple);color:#fff" onclick="openAnonEditor()">+ 匿名提问（仅管理员可见身份）</button>
+          <div id="anonList"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="shop">
+        <div class="shop-tabs">
+          <div class="shop-tab active" onclick="switchShopTab('store',this)">商城</div>
+          <div class="shop-tab" onclick="switchShopTab('bag',this)">背包</div>
+        </div>
+        <div id="storeContainer">
+          <div class="lucky-box">
+            <h3>🎁 寻宝</h3>
+            <p>消耗 100 鬼晶，随机获得极品道具、海量鬼晶或战力加成！</p>
+            <button class="lucky-btn" onclick="drawLucky()">寻宝一次</button>
+            <div class="lucky-result" id="luckyResult"></div>
+          </div>
+          <div class="shop-item">
+            <div class="shop-top"><h3>🧴 恢复香水</h3><span class="tag green">消耗品</span></div>
+            <div class="shop-desc">使用后永久增加 500 战力。</div>
+            <div class="shop-foot"><span class="reward">💰 200 鬼晶</span><button class="btn btn-green" onclick="buyItem('恢复香水',200,500)">购买</button></div>
+          </div>
+          <div class="shop-item">
+            <div class="shop-top"><h3>💊 药片</h3><span class="tag">法器</span></div>
+            <div class="shop-desc">使用后永久增加 1500 战力。</div>
+            <div class="shop-foot"><span class="reward">💰 500 鬼晶</span><button class="btn" onclick="buyItem('药片',500,1500)">购买</button></div>
+          </div>
+          <div class="shop-item">
+            <div class="shop-top"><h3>☠️ 爆炸丸</h3><span class="tag gold">稀有</span></div>
+            <div class="shop-desc">使用后永久增加 5000 战力。</div>
+            <div class="shop-foot"><span class="reward gold">💰 1500 鬼晶</span><button class="btn btn-gold" onclick="buyItem('爆炸丸',1500,5000)">购买</button></div>
+          </div>
+          <div class="shop-item">
+            <div class="shop-top"><h3>🔮 咒印残页</h3><span class="tag purple">史诗</span></div>
+            <div class="shop-desc">使用后永久增加 20000 战力。</div>
+            <div class="shop-foot"><span class="reward gold">💰 6000 鬼晶</span><button class="btn" style="background:var(--purple);color:#fff" onclick="buyItem('咒印残页',6000,20000)">购买</button></div>
+          </div>
+        </div>
+        <div id="bagContainer" style="display:none"><div id="bagList"></div></div>
+      </section>
+
+      <section class="view" data-view="msg">
+        <div class="msg-tabs">
+          <div class="msg-tab" onclick="switchMsgTab('private',this)">私聊</div>
+          <div class="msg-tab active" onclick="switchMsgTab('world',this)">全服频道</div>
+        </div>
+        <div id="worldContainer">
+          <div id="worldMessages"></div>
+          <div class="world-input">
+            <input type="text" id="worldInput" class="modal-input" style="margin:0" placeholder="说点什么..." onkeydown="if(event.keyCode===13)sendWorld()">
+            <button class="btn" onclick="sendWorld()">发送</button>
+          </div>
+        </div>
+        <div id="privateContainer" style="display:none"><div id="msgList"></div></div>
+      </section>
+
+      <section class="view" data-view="profile">
+        <div class="profile-header">
+          <div class="profile-avatar" id="uiAvatar" onclick="openModal('avatarModal')"></div>
+          <div class="profile-name" id="uiName">玩家名字</div>
+          <div class="profile-title" id="uiTitle">初入灵界 · 萌新</div>
+          <div class="profile-bio" id="uiBio">这个人很神秘，什么都没留下。</div>
+          <div style="margin-top:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn" style="background:#2a3346;color:#8ef4ff" onclick="editBio()">✏️ 编辑简介</button>
+            <button class="btn" style="background:#2a3346;color:#8ef4ff" onclick="openModal('linkModal')">🔗 联机</button>
+          </div>
+        </div>
+
+        <div class="stats-grid three">
+          <div class="stat-box"><div class="stat-val" id="uiPower">100</div><div class="stat-label">战力评估</div></div>
+          <div class="stat-box"><div class="stat-val" id="uiFollow">0</div><div class="stat-label">关注</div></div>
+          <div class="stat-box"><div class="stat-val" id="uiFans">0</div><div class="stat-label">粉丝</div></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="uiTasksDone">0</div><div class="stat-label">完成任务</div></div>
+          <div class="stat-box"><div class="stat-val" id="uiCrystal">0</div><div class="stat-label">鬼晶余额</div></div>
+        </div>
+
+        <div class="sign-in-box">
+          <div>
+            <div class="sign-in-title">每日签到</div>
+            <div class="sign-in-desc" id="signStatus">今日未签到</div>
+          </div>
+          <button class="btn-sign" id="btnSign" onclick="doSignIn()">签 到</button>
+        </div>
+
+        <div class="menu-grid">
+          <div class="archive-btn" onclick="openArchive()"><h4>📁 灵界档案袋</h4><span>查看NPC情报 ></span></div>
+          <div class="archive-btn" onclick="openModal('databaseModal')"><h4>📚 灵界资料库</h4><span>搜索情报 ></span></div>
+          <div class="archive-btn" onclick="openAchievements()"><h4>🏆 成就系统</h4><span>达成条件领奖励 ></span></div>
+          <div class="archive-btn" onclick="openModal('aboutModal')"><h4>ℹ️ 关于我们</h4><span>同人作品声明 ></span></div>
+          <div class="archive-btn" onclick="exportSave()"><h4>📤 导出存档</h4><span>下载 .json 备份 ></span></div>
+          <div class="archive-btn" onclick="document.getElementById('importSaveInput').click()"><h4>📥 导入存档</h4><span>从 .json 恢复 ></span></div>
+          <input type="file" id="importSaveInput" accept=".json,application/json" style="display:none" onchange="importSave(event)">
+          <div class="archive-btn" id="adminEntry" style="grid-column:span 2;display:none;border-color:var(--danger)" onclick="openAdmin()"><h4>🛡️ 管理后台</h4><span>帖子 / 公告 / 私信 / 匿名审核 ></span></div>
+        </div>
+
+        <div class="sec-title"><span>我的动态</span></div>
+        <div id="myPostsList"></div>
+      </section>
+    </div>
+
+    <nav class="tabbar">
+      <button class="tab active" onclick="switchTab('tasks',this)"><span class="t-ico">📋</span><span>任务</span></button>
+      <button class="tab" onclick="switchTab('map',this)"><span class="t-ico">🗺️</span><span>副本</span></button>
+      <button class="tab" onclick="switchTab('rank',this)"><span class="t-ico">🏅</span><span>排行</span></button>
+      <button class="tab" onclick="switchTab('forum',this)"><span class="t-ico">💬</span><span>论坛</span></button>
+      <button class="tab" onclick="switchTab('shop',this)"><span class="t-ico">🛒</span><span>商城</span></button>
+      <button class="tab" onclick="switchTab('msg',this)"><span class="t-ico">📨</span><span>消息</span></button>
+      <button class="tab" onclick="switchTab('profile',this)"><span class="t-ico">👤</span><span>我的</span></button>
+    </nav>
+  </div>
+
+  <div class="modal" id="tutorialModal">
+    <div class="modal-box tut-box">
+      <div class="tut-title">👻 新 手 教 程</div>
+      <div class="tut-step"><h4>① 灵界常识</h4><p>鬼不是死去之人所化，而是一种突然降临的怪物，不怕子弹与热武器。</p></div>
+      <div class="tut-step"><h4>② 伴生鬼物</h4><p>对付灵异的最佳武器。形式多样：幻境、辅助、召唤、攻击等。</p></div>
+      <div class="tut-step"><h4>③ 咒级体系</h4><p>零咒最低，最高暂为九咒。每突破一个级别，可获得一个咒技。</p></div>
+      <div class="tut-step"><h4>④ 大夏灵异部</h4><p>华夏官方部门，现任部长张清道。有困难，找灵异部。</p></div>
+      <div class="tut-step"><h4>⑤ 开始行动</h4><p>完成每日任务赚取鬼晶 → 商城提升战力 → 挑战副本 → 登上排行榜。</p></div>
+      <button class="btn btn-gold" style="width:100%;margin-top:6px" onclick="closeTutorial()">我 已 了 解</button>
+    </div>
+  </div>
+
+  <div class="modal" id="archiveModal"><div class="modal-box" style="border-color:var(--gold)">
+    <h3 style="color:var(--gold);text-align:center;margin-bottom:15px">📁 灵界档案袋</h3>
+    <div class="list-scroll" id="archiveList"></div>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('archiveModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="databaseModal"><div class="modal-box" style="border-color:var(--cyan)">
+    <h3 style="color:var(--cyan);text-align:center;margin-bottom:15px">📚 灵界资料库</h3>
+    <input type="text" id="dbSearch" class="modal-input" placeholder="输入关键词搜索..." oninput="searchDatabase()">
+    <div class="list-scroll" id="dbSearch" class="modal-input" placeholder="输入关键词搜索..." oninput="searchDatabase()">
+    <div class="list-scroll" id="dbList" style="max-height:45vh;background:#05070c;padding:10px;border-radius:8px"></div>
+    <button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="closeModal('databaseModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="achieveModal"><div class="modal-box" style="border-color:var(--gold)">
+    <h3 style="color:var(--gold);text-align:center;margin-bottom:15px">🏆 成就系统</h3>
+    <div class="list-scroll" id="achieveList"></div>
+    <button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="closeModal('achieveModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="aboutModal"><div class="modal-box" style="border-color:var(--pink)">
+    <h3 style="color:var(--pink);text-align:center;margin-bottom:15px">ℹ️ 关于我们</h3>
+    <div class="about-text">
+      《鬼灵》为非官方出品的<b style="color:var(--gold)">同人作品</b>，无法保证与原著百分百重合。<br>
+      个人独立制作，质量请多多包涵。<br>
+      相关授权：<b style="color:var(--cyan)">惜缘社</b>。<br><br>
+      <b style="color:var(--cyan)">联系我们</b><br>
+      📕 小红书：<b>惜缘社 · 鬼灵</b><br>
+      💬 QQ 群：<b>201375206</b><br>
+      📮 邮箱：<b>guiling@xiyuan.club</b>
+    </div>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('aboutModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="postEditorModal"><div class="modal-box" style="border-color:var(--cyan)">
+    <h3 style="color:var(--cyan);margin-bottom:12px">发布新帖子</h3>
+    <input type="text" id="newPostTitle" class="modal-input" placeholder="标题（必填）" maxlength="30">
+    <textarea id="newPostContent" class="modal-input" style="height:110px;resize:none" placeholder="正文内容..."></textarea>
+    <input type="text" id="newPostTag" class="modal-input" placeholder="标签（如：攻略 / 闲聊 / 悬赏）" maxlength="6">
+    <input type="file" id="postImgInput" accept="image/*" style="display:none" onchange="handlePostImage(event)">
+    <label for="postImgInput" class="btn-upload">🖼️ 添加一张照片</label>
+    <div id="postImgPreview"></div>
+    <button class="btn" style="width:100%;margin-bottom:10px" onclick="publishPost()">发 布</button>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('postEditorModal')">取消</button>
+  </div></div>
+
+  <div class="modal" id="postDetailModal"><div class="modal-box" style="border-color:var(--purple)">
+    <div style="border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px">
+      <div id="pdTitle" style="font-size:16px;font-weight:700;line-height:1.4;margin-bottom:8px;color:#fff"></div>
+      <div style="font-size:12px;color:var(--cyan);display:flex;gap:5px" id="pdAuthorWrap"></div>
+    </div>
+    <div id="pdContent" class="pd-content"></div>
+    <div id="pdImages"></div>
+    <button class="btn-like" id="pdLikeBtn" onclick="toggleLike()"><span id="pdHeart">🤍</span> <span id="pdLikeCount">0</span> 人点赞</button>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:14px" id="pdLikedAvatars"></div>
+    <div style="font-size:11px;letter-spacing:.2em;color:var(--muted);margin-bottom:8px">评 论</div>
+    <div id="pdComments" style="margin-bottom:10px"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input type="text" id="pdCommentInput" class="modal-input" style="margin:0" placeholder="说点什么..." onkeydown="if(event.keyCode===13)addComment()">
+      <button class="btn" onclick="addComment()">发送</button>
+    </div>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('postDetailModal')">返回论坛</button>
+  </div></div>
+
+  <div class="modal" id="anonEditorModal"><div class="modal-box" style="border-color:var(--purple)">
+    <h3 style="color:var(--purple);margin-bottom:8px">匿名提问</h3>
+    <div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px">
+      你的身份对其他玩家完全隐藏，<b style="color:var(--danger)">仅管理员可见</b>。请勿发布违规内容。
+    </div>
+    <textarea id="newAnonContent" class="modal-input" style="height:100px;resize:none" placeholder="想问什么？"></textarea>
+    <button class="btn" style="width:100%;margin-bottom:10px;background:var(--purple);color:#fff" onclick="publishAnon()">匿 名 发 布</button>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('anonEditorModal')">取消</button>
+  </div></div>
+
+  <div class="modal" id="anonDetailModal"><div class="modal-box" style="border-color:var(--purple)">
+    <div style="font-size:14px;color:#fff;line-height:1.6;margin-bottom:12px" id="anonDetailQ"></div>
+    <div style="font-size:10.5px;color:var(--danger);margin-bottom:12px" id="anonDetailOwner"></div>
+    <div style="font-size:11px;letter-spacing:.2em;color:var(--muted);margin-bottom:8px">匿 名 回 答</div>
+    <div id="anonAnswers" style="margin-bottom:10px"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input type="text" id="anonAnswerInput" class="modal-input" style="margin:0" placeholder="匿名回答..." onkeydown="if(event.keyCode===13)answerAnon()">
+      <button class="btn" onclick="answerAnon()">回答</button>
+    </div>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('anonDetailModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="avatarModal"><div class="modal-box">
+    <h3 style="color:var(--cyan);text-align:center;margin-bottom:15px">更换头像</h3>
+    <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+    <label for="avatarUpload" class="btn-upload">📸 从相册上传图片</label>
+    <div style="text-align:center;font-size:10px;color:var(--muted);margin-bottom:10px">— 或者选择默认头像 —</div>
+    <div class="avatar-grid" id="avatarOptions"></div>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('avatarModal')">取消</button>
+  </div></div>
+
+  <div class="modal" id="remarkModal"><div class="modal-box">
+    <h3 style="color:var(--cyan);text-align:center;margin-bottom:15px">修改备注</h3>
+    <input type="text" id="remarkInput" class="modal-input" placeholder="输入新的备注名..." maxlength="10">
+    <button class="btn btn-green" style="width:100%;margin-bottom:10px" onclick="saveRemark()">保存</button>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('remarkModal')">取消</button>
+  </div></div>
+
+  <div class="modal" id="chatModal"><div class="modal-box chat-box">
+    <div class="chat-header">
+      <h3 id="chatNpcName" style="color:var(--cyan)">私聊</h3>
+      <button class="btn" style="padding:4px 8px;font-size:10px;background:#333;color:#fff" onclick="openRemark()">修改备注</button>
+    </div>
+    <div style="font-size:10px;color:var(--muted);text-align:center;margin-bottom:10px" id="chatFav">好感度：0</div>
+    <div id="chatMessages"></div>
+    <div class="chat-input-wrap">
+      <input type="text" id="chatInput" class="modal-input" style="margin:0" placeholder="输入消息..." onkeydown="if(event.keyCode===13)sendChat()">
+      <button class="btn" onclick="sendChat()">发送</button>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:8px" id="chatLimitTip"></div>
+    <button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="closeModal('chatModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="bioModal"><div class="modal-box">
+    <h3 style="color:var(--cyan);text-align:center;margin-bottom:8px">编辑个人简介</h3>
+    <div style="font-size:10.5px;color:var(--muted);text-align:center;margin-bottom:12px">最多 30 字 · 昵称不可修改</div>
+    <input type="text" id="bioInput" class="modal-input" maxlength="30" placeholder="介绍一下自己...">
+    <button class="btn" style="width:100%;margin-bottom:10px" onclick="saveBio()">保存</button>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('bioModal')">取消</button>
+  </div></div>
+
+  <div class="modal" id="linkModal"><div class="modal-box" style="border-color:var(--green)">
+    <h3 style="color:var(--green);text-align:center;margin-bottom:8px">🔗 灵界联机</h3>
+    <div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px">
+      把「我的联机码」发给朋友，对方导入后即可在档案袋里看到你的灵界名片。
+    </div>
+    <div style="font-size:11px;color:var(--cyan);margin-bottom:6px">我的联机码</div>
+    <div class="link-code" id="myLinkCode"></div>
+    <button class="btn" style="width:100%;margin-bottom:14px" onclick="copyLinkCode()">复制联机码</button>
+    <div style="font-size:11px;color:var(--cyan);margin-bottom:6px">导入好友联机码</div>
+    <input type="text" id="linkInput" class="modal-input" placeholder="粘贴对方的联机码...">
+    <button class="btn btn-green" style="width:100%;margin-bottom:10px" onclick="importLinkCode()">导 入</button>
+    <div id="networkList" style="margin-bottom:10px"></div>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('linkModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="adminModal"><div class="modal-box" style="border-color:var(--danger);max-width:340px">
+    <h3 style="color:var(--danger);text-align:center;margin-bottom:14px">🛡️ 管理后台</h3>
+    <div class="admin-sec">
+      <h4>📢 发布公告</h4>
+      <input type="text" id="adminTitle" class="modal-input" placeholder="公告标题" maxlength="24">
+      <textarea id="adminContent" class="modal-input" style="height:70px;resize:none" placeholder="公告内容"></textarea>
+      <button class="btn btn-red" style="width:100%" onclick="adminPublish()">全服发布</button>
+    </div>
+    <div class="admin-sec">
+      <h4>🗂️ 帖子管理</h4>
+      <div class="list-scroll" id="adminPostList" style="max-height:170px"></div>
+    </div>
+    <div class="admin-sec">
+      <h4>❓ 匿名提问（可查看发布者）</h4>
+      <div class="list-scroll" id="adminAnonList" style="max-height:170px"></div>
+    </div>
+    <div class="admin-sec">
+      <h4>📬 玩家私信记录</h4>
+      <div class="list-scroll" id="adminDmList" style="max-height:170px"></div>
+    </div>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="closeModal('adminModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="userCardModal"><div class="modal-box">
+    <div id="userCardBody"></div>
+    <button class="btn" style="width:100%;margin-top:12px;background:#333;color:#fff" onclick="closeModal('userCardModal')">关闭</button>
+  </div></div>
+
+  <div class="modal" id="exploreModal"><div class="modal-box" style="border-color:var(--danger);max-width:340px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 id="exTitle" style="color:var(--cyan);font-size:15px">副本</h3>
+      <span id="exFloor" style="font-size:11px;color:var(--gold)">第 1 层</span>
+    </div>
+    <div style="height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;margin-bottom:3px">
+      <div id="exHpBar" style="height:100%;width:100%;background:var(--green);transition:width .3s"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:6px">
+      <span id="exHpText">HP 100/100</span>
+      <span id="exStaText">体力 12/12</span>
+    </div>
+    <div style="height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;margin-bottom:10px">
+      <div id="exStaBar" style="height:100%;width:100%;background:var(--cyan);transition:width .3s"></div>
+    </div>
+    <div id="exLoot" style="font-size:10.5px;color:var(--muted);margin-bottom:10px">战利品：💰0 · 战力 +0 · 道具 0</div>
+    <div id="exLog" style="font-size:11px;color:#b0c4de;line-height:1.6;background:#05070c;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:90px;overflow-y:auto;margin-bottom:10px"></div>
+    <div id="exPanel"></div>
+    <button class="btn" style="width:100%;margin-top:10px;background:#333;color:#fff" onclick="retreat()">关闭并撤退</button>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const STORE_KEY = 'ghostAppV13';
+const ADMIN_NAME = '大夏灵异部';
+const MASTER_PASS = '201375206';
+const VERIFY_Q = '魔王设的亲儿子是谁？';
+const VERIFY_A = '陈极';
+const PLAYER_DM_LIMIT = 3;
+
+const MQTT_BROKER    = 'wss://broker.emqx.io:8084/mqtt';
+const MQTT_ROOM      = 'xys_ghost_v1';
+const TOPIC_WORLD    = 'xys/' + MQTT_ROOM + '/world';
+const TOPIC_PRESENCE = 'xys/' + MQTT_ROOM + '/presence';
+let mqttClient = null, mqttReady = false, presenceTimer = null;
+const onlineSet = {};
+
+const NPC_INFO = {
+  '墨然':{title:'精神病王',desc:'平安市夜跑王。现任副部长。',power:12000,color:'#2ee6ff'},
+  '王青':{title:'北荒王家继承人',desc:'病院小队成员。',power:10500,color:'#a855f7'},
+  '秦长生':{title:'灵异终极',desc:'千年前的神秘人类。',power:11500,color:'#e8f1ff'},
+  '陈天青':{title:'天才鬼灵人',desc:'据说被某个六咒的人附身。',power:11000,color:'#5c6d85'},
+  '千遂安':{title:'擅长使用代码之力',desc:'默默无闻的作者。',power:10000,color:'#3ef2a1'},
+  '周寒':{title:'精神病王的死党',desc:'病院小队成员。',power:9000,color:'#3ef2a1'},
+  '贾元':{title:'传奇保命王',desc:'某神秘组织成员。',power:9500,color:'#ffd166'},
+  '韩雨':{title:'献血少女',desc:'病院小队成员。',power:8500,color:'#ffd166'},
+  '鬼脸':{title:'鬼界吃播',desc:'你关注的鬼界吃播又来更新了。',power:6000,color:'#a855f7'},
+  '张清道':{title:'灵异部部长',desc:'性格阴晴不定，传闻亲自吃下去了伴生鬼物。',power:4000,color:'#ffffff'},
+  '鬼晶都来我怀里':{title:'命苦的学生',desc:'今天也要上学吗？',power:3500,color:'#ffffff'}
+};const TASKS = [
+  {id:'t1',name:'夜巡平安市',desc:'在深夜巡逻三个街区，记录一切异常动静。',reward:80,tag:'日常'},
+  {id:'t2',name:'整理灵异档案',desc:'把今日的灵异报告归档，部长明天要看。',reward:60,tag:'日常'},
+  {id:'t3',name:'喂养伴生鬼物',desc:'你的伴生鬼物似乎饿了，它正盯着你。',reward:100,tag:'日常'},
+  {id:'t4',name:'调查精神病院',desc:'平安市精神病院再次传出怪声，去看看。',reward:220,tag:'悬赏',danger:true},
+  {id:'t5',name:'封印失控鬼物',desc:'一只二咒鬼物在闹市区暴走，速去镇压。',reward:380,tag:'悬赏',danger:true,rare:true},
+  {id:'t6',name:'协助灵异部取证',desc:'把现场的鬼气样本送回大夏灵异部。',reward:150,tag:'日常'}
+];
+
+const DUNGEONS = [
+  {id:'d1',name:'平安市精神病院',icon:'🏥',color:'#2ee6ff',power:1000,reward:300,crystal:120,floors:5,
+   desc:'废弃的住院部深夜里总有脚步声，护士站的灯会自动亮起。',
+   monsters:[{name:'游荡的护士鬼',power:900,hp:60,reward:80},{name:'病房里的低语',power:1300,hp:90,reward:120}],
+   boss:{name:'护士长·怨',power:2600,hp:220,reward:500}},
+  {id:'d2',name:'北荒古宅',icon:'🏯',color:'#a855f7',power:3000,reward:900,crystal:260,floors:6,
+   desc:'王家旧宅，族谱上有一页被撕掉了。',
+   monsters:[{name:'残破家丁',power:2600,hp:150,reward:200},{name:'纸人新娘',power:3600,hp:200,reward:300}],
+   boss:{name:'北荒老祖·影',power:7200,hp:600,reward:1200}},
+  {id:'d3',name:'无灯地铁',icon:'🚇',color:'#3ef2a1',power:8000,reward:2200,crystal:600,floors:7,
+   desc:'末班车之后还有一趟，只载不该上车的人。',
+   monsters:[{name:'无脸乘客',power:6500,hp:320,reward:400},{name:'验票员',power:9000,hp:450,reward:600}],
+   boss:{name:'末班车长',power:18000,hp:1400,reward:2800}},
+  {id:'d4',name:'血月公墓',icon:'🪦',color:'#ff4d6d',power:15000,reward:4200,crystal:1200,floors:8,
+   desc:'月亮变红的那晚，墓碑上的名字会换成活人。',
+   monsters:[{name:'爬出的手',power:12000,hp:600,reward:800},{name:'血月守墓人',power:17000,hp:900,reward:1200}],
+   boss:{name:'千坟之主',power:36000,hp:2800,reward:5500}},
+  {id:'d5',name:'千年前的旧梦',icon:'⏳',color:'#ffd166',power:30000,reward:9000,crystal:2600,floors:9,
+   desc:'有人在这里活了一千年，也死了一千年。',
+   monsters:[{name:'梦中残影',power:25000,hp:1100,reward:1500},{name:'千年前的自己',power:32000,hp:1600,reward:2200}],
+   boss:{name:'旧梦之主',power:70000,hp:5500,reward:12000}},
+  {id:'d6',name:'鬼界直播间',icon:'📺',color:'#ff7eb6',power:50000,reward:18000,crystal:5200,floors:10,
+   desc:'主播正在等你，弹幕已经刷了三万条。',
+   monsters:[{name:'狂热弹幕',power:42000,hp:2000,reward:2600},{name:'打赏大哥',power:55000,hp:2800,reward:3800}],
+   boss:{name:'主播·不可名状',power:120000,hp:9000,reward:22000}}
+];
+
+const DATABASE = [
+  {k:'灵异部',v:'华夏官方处理灵异事件的部门，现任部长张清道，副部长墨然。'},
+  {k:'伴生鬼物',v:'对付灵异的最佳武器，形式包括幻境、辅助、召唤、攻击等类型。'},
+  {k:'咒级',v:'灵异力量的分级。零咒最低，最高暂为九咒。每突破一个级别获得一个咒技。'},
+  {k:'鬼',v:'并非死去之人所化，而是一种突然降临的怪物，不怕子弹与热武器。'},
+  {k:'病院小队',v:'由墨然、王青、周寒、韩雨等人组成的行动小队。'},
+  {k:'陈天青',v:'天才鬼灵人，据说被某个六咒的存在附身。'},
+  {k:'千遂安',v:'擅长使用代码之力的神秘人物。'},
+  {k:'贾元',v:'传奇保命王，某神秘组织成员，从未有人见过他受伤。'},
+  {k:'鬼脸',v:'鬼界吃播，你关注的吃播博主，更新频率谜之稳定。'},
+  {k:'张清道',v:'灵异部部长，性格阴晴不定，传闻他亲自吃下了自己的伴生鬼物。'}
+];
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let toastTimer=null;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1900); }
+function openModal(id){ const m=document.getElementById(id); if(m) m.classList.add('show'); }
+function closeModal(id){ const m=document.getElementById(id); if(m) m.classList.remove('show'); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function timeStr(t){ const d=new Date(t||Date.now()); const p=n=>String(n).padStart(2,'0'); return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function uid(){ return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function svgToDataURI(svg){ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); }
+const DEFAULT_AVATARS = [
+  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path d="M42 15 L58 15 L54 65 L46 65 Z" fill="#000000"/><circle cx="50" cy="82" r="8" fill="#000000"/></svg>'),
+  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#a0a0a0"/><circle cx="50" cy="35" r="20" fill="#ffffff"/><path d="M15 90 Q15 60 50 60 Q85 60 85 90 Z" fill="#ffffff"/></svg>'),
+  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><path d="M30 35 C30 15, 70 15, 70 40 C70 55, 50 60, 50 75" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="85" r="8" fill="#000000"/></svg>'),
+  svgToDataURI('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#a0a0a0"/><circle cx="50" cy="50" r="40" fill="#ffffff"/><path d="M25 40 Q50 30 75 40 Q75 60 50 60 Q25 60 25 40 Z" fill="#1a1a24"/><circle cx="38" cy="45" r="8" fill="#2ee6ff"/><circle cx="62" cy="45" r="8" fill="#2ee6ff"/><path d="M40 65 Q50 75 60 65" fill="none" stroke="#1a1a24" stroke-width="3" stroke-linecap="round"/></svg>')
+];
+const EMOJI_AVATARS = ['👻','🧟','🧙‍♂️','💀','🦴','🕯️','🔮','🐺'];
+
+let db = null, me = null, curView='tasks', chatTarget=null, pdPostId=null, pdAnonId=null;
+let pendingAdminLogin = null, pendingPostImg = '', explore = null;
+
+function makeAccount(name, info, role){
+  return {
+    name, pass: MASTER_PASS, role,
+    title: info.title, desc: info.desc, color: info.color,
+    avatar:'', bio: info.desc||'',
+    lv: role==='admin'?9:8, crystal: 999999, power: info.power,
+    tasksDone: 0, posts:[], chats:{}, favs:{}, remarks:{},
+    follows:[], fans:[], dmCount:0, taskDone:{},
+    achievements:[], inventory:[], lastSign:'', seenTutorial:true,
+    network:[]
+  };
+}
+
+function initDB(){
+  const d = {accounts:{}, posts:[], worldMsgs:[], anon:[], announcements:[]};
+  for(const n in NPC_INFO){ d.accounts[n] = makeAccount(n, NPC_INFO[n], 'npc'); }
+  d.accounts[ADMIN_NAME] = makeAccount(ADMIN_NAME, {title:'灵异部官方账号', desc:'大夏灵异部 · 官方公告与新手引导', power:99999, color:'#ff4d6d'}, 'admin');
+  d.accounts[ADMIN_NAME].bio = '大夏灵异部官方账号，负责公告发布与违规处理。';
+  const now = Date.now();
+  d.posts = [
+    {id:'p1', title:'【公告】大夏灵异部 · 新人须知', author:ADMIN_NAME, tag:'公告',
+     content:'欢迎加入大夏灵异部。\n\n1. 鬼不是死去之人所化，可理解为突然降临的怪物，不怕子弹热武器。\n2. 对付它们的最佳武器是伴生鬼物。\n3. 咒级：零咒最低，最高暂为九咒，每突破一级可获得一个咒技。\n4. 请勿单独行动，遇险立刻上报。\n\n—— 大夏灵异部',
+     images:[], likes:26, likedUsers:['墨然','王青','周寒'], comments:[
+       {author:'墨然', text:'收到，已转发各小队。', time: now-3600000},
+       {author:'周寒', text:'部长这次排版终于正常了。', time: now-2400000}
+     ], time: now-86400000},
+    {id:'p2', title:'【攻略】新手如何安全度过第一夜', author:'张清道', tag:'攻略',
+     content:'第一夜最关键的三件事：\n\n① 找一个有活人气息的地方待着，别去空旷无人的地方。\n② 不要回头看第二次，不管听见什么。\n③ 如果你已经有了伴生鬼物，务必在午夜前唤醒它。\n\n活下来，比什么都重要。',
+     images:[], likes:42, likedUsers:['墨然','王青','韩雨'], comments:[
+       {author:'韩雨', text:'第三条很关键，我差点吃了亏。', time: now-7200000}
+     ], time: now-72000000},
+    {id:'p3', title:'鬼界吃播更新了，这一期是「鬼气拌饭」', author:'鬼脸', tag:'闲聊',
+     content:'本期菜品：鬼气拌饭。\n\n主料：从废弃医院收集的鬼气凝结物（危险，请勿模仿）。\n口感：有点像薄荷味的棉花糖，入口即化，后调是铁锈味。\n评价：★★★☆☆\n\n下期预告：血月公墓夜宵专场。',
+     images:[], likes:88, likedUsers:['墨然','周寒','千遂安'], comments:[
+       {author:'千遂安', text:'建议别吃了，真的。', time: now-3600000}
+     ], time: now-50400000}
+  ];
+  d.worldMsgs = [
+    {id:'w1', author:'大夏灵异部', text:'【公告】灵界论坛已开放匿名问答板块，请各位行者遵守规矩。', system:true, time: now-5000000},
+    {id:'w2', author:'墨然', text:'平安市西区出现二咒反应，附近的人小心点。', time: now-3600000},
+    {id:'w3', author:'王青', text:'北荒这边一切正常。', time: now-2400000},
+    {id:'w4', author:'鬼脸', text:'新一期吃播已上传论坛，欢迎捧场～', time: now-1800000}
+  ];
+  d.announcements = [{id:'a1', title:'新手引导', content:'新手请前往任务页完成每日任务积累鬼晶，再前往商城提升战力，最后挑战副本地图。', author:ADMIN_NAME, time: now-86400000}];
+  d.anon = [{id:'q1', text:'灵异部真的会处理所有灵异事件吗？', author:'匿名行者', answers:[
+    {text:'基本上会，但人手有限，优先处理高危。', time: now-3600000}
+  ], time: now-7200000}];
+  return d;
+}
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const d = JSON.parse(raw); if(d && d.accounts && d.accounts[ADMIN_NAME]) return d; }
+  }catch(e){}
+  return initDB();
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(db)); }catch(e){ toast('存储空间不足'); } }
+
+function connectMQTT(){
+  if(typeof mqtt === 'undefined'){ console.warn('mqtt 未就绪'); setTimeout(connectMQTT, 800); return; }
+  if(mqttClient){ try{ mqttClient.end(true); }catch(e){} mqttClient = null; }
+  mqttReady = false;
+  mqttClient = mqtt.connect(MQTT_BROKER, {
+    clientId: 'ghost_' + me.name + '_' + Math.random().toString(16).slice(2,8),
+    clean: true, reconnectPeriod: 3000, connectTimeout: 10000, keepalive: 30
+  });
+  mqttClient.on('connect', () => {
+    mqttReady = true;
+    mqttClient.subscribe(TOPIC_WORLD, {qos:0});
+    mqttClient.subscribe(TOPIC_PRESENCE, {qos:0});
+    sendPresence();
+    clearInterval(presenceTimer);
+    presenceTimer = setInterval(sendPresence, 15000);
+    updateOnlineCount();
+  });
+  mqttClient.on('message', (topic, payload) => {
+    let data; try{ data = JSON.parse(payload.toString()); }catch(e){ return; }
+    if(!data) return;
+    if(topic === TOPIC_WORLD){
+      if(!data.text) return;
+      if(db.worldMsgs.some(m => m.id && m.id === data.id)) return;
+      db.worldMsgs.push({id: data.id||uid(), author: String(data.author||'未知').slice(0,20), text: String(data.text).slice(0,200), time: data.time||Date.now(), system: !!data.system});
+      if(db.worldMsgs.length > 200) db.worldMsgs = db.worldMsgs.slice(-200);
+      if(curView === 'msg') renderMsgs();
+      save();
+    }
+    if(topic === TOPIC_PRESENCE && data.name){
+      onlineSet[String(data.name)] = Date.now();
+      updateOnlineCount();
+    }
+  });
+  mqttClient.on('offline', () => { mqttReady = false; });
+  mqttClient.on('error', e => console.warn('[MQTT]', e));
+}
+function sendPresence(){
+  if(!mqttClient || !mqttReady || !me) return;
+  mqttClient.publish(TOPIC_PRESENCE, JSON.stringify({name: me.name, ts: Date.now()}), {qos:0});
+}
+function publishWorld(msg){
+  if(mqttClient && mqttReady) mqttClient.publish(TOPIC_WORLD, JSON.stringify(msg), {qos:0});
+  else toast('未连接联机');
+}
+function updateOnlineCount(){
+  const now = Date.now();
+  const names = Object.keys(onlineSet).filter(n => now - onlineSet[n] < 45000);
+  if(me && !names.includes(me.name)) names.push(me.name);
+  const el = document.getElementById('topOnline');
+  if(el) el.textContent = '在线 ' + Math.max(names.length, 1);
+}
+
+function avatarInnerHTML(a){ if(a && String(a).startsWith('data:')) return {style:`background-image:url('${a}')`, text:''}; return {style:'', text: a || '👻'}; }
+function titleOf(power){
+  if(power>=80000) return '九咒 · 传说';
+  if(power>=50000) return '七咒 · 恐怖';
+  if(power>=30000) return '六咒 · 禁忌';
+  if(power>=15000) return '四咒 · 危险';
+  if(power>=8000) return '三咒 · 精锐';
+  if(power>=3000) return '二咒 · 老练';
+  if(power>=1000) return '一咒 · 入门';
+  return '零咒 · 萌新';
+}
+function isSpecial(acc){ return acc && (acc.role==='npc' || acc.role==='admin'); }
+
+function doLogin(){
+  const name = $('#loginName').value.trim(), pass = $('#loginPass').value;
+  if(!name) return toast('请输入名字');
+  if(!pass) return toast('请输入密码');
+  const acc = db.accounts[name];
+  if(acc){
+    if(isSpecial(acc)){
+      if(pass !== MASTER_PASS) return toast('密码错误');
+      pendingAdminLogin = name;
+      $('#loginScreen').classList.add('hide');
+      $('#verifyQ').textContent = VERIFY_Q;
+      $('#verifyA').value = '';
+      $('#verifyScreen').style.display = 'flex';
+      return;
+    }
+    if(acc.pass !== pass) return toast('密码错误');
+    enterGame(name);
+  }else{
+    if(name.length>8) return toast('名字最多 8 个字');
+    if(pass.length<3) return toast('密码至少 3 位');
+    if(NPC_INFO[name] || name===ADMIN_NAME) return toast('该名字已被占用');
+    db.accounts[name] = {
+      name, pass, role:'player', avatar:'', bio:'这个人很神秘，什么都没留下。',
+      lv:0, crystal:200, power:100, tasksDone:0, posts:[], chats:{},
+      favs:{}, remarks:{}, follows:[], fans:[], dmCount:0, taskDone:{},
+      achievements:[], inventory:[], lastSign:'', seenTutorial:false, network:[]
+    };
+    save(); enterGame(name); toast('注册成功');
+  }
+}
+function submitVerify(){
+  if($('#verifyA').value.trim() !== VERIFY_A) return toast('答案错误');
+  $('#verifyScreen').style.display = 'none';
+  const n = pendingAdminLogin; pendingAdminLogin = null; enterGame(n);
+}
+function cancelVerify(){ pendingAdminLogin = null; $('#verifyScreen').style.display='none'; $('#loginScreen').classList.remove('hide'); }
+
+function enterGame(name){
+  me = db.accounts[name];
+  if(!me.network) me.network=[];
+  if(!me.taskDone) me.taskDone={};
+  if(!me.follows) me.follows=[];
+  if(!me.fans) me.fans=[];
+  if(!me.inventory) me.inventory=[];
+  if(!me.achievements) me.achievements=[];
+  if(!me.chats) me.chats={};
+  if(me.role===undefined) me.role='player';
+  if(me.power===undefined) me.power=100;
+  $('#loginScreen').classList.add('hide');
+  $('#verifyScreen').style.display='none';
+  $('#app').classList.add('logged');
+  $('#topName').textContent = me.name;
+  save();
+  connectMQTT();
+  renderAll();
+  if(me.role==='player' && !me.seenTutorial) setTimeout(()=>openModal('tutorialModal'), 500);
+}
+function closeTutorial(){ me.seenTutorial = true; save(); closeModal('tutorialModal'); }
+
+function switchTab(name, el){
+  curView = name;
+  $$('.view').forEach(v=>v.classList.toggle('active', v.dataset.view===name));
+  $$('.tab').forEach(t=>t.classList.toggle('active', t===el));
+  renderView(name);
+}
+function switchTabByName(name){
+  const idx = ['tasks','map','rank','forum','shop','msg','profile'].indexOf(name);
+  const tabs = $$('.tab');
+  if(idx>=0 && tabs[idx]) switchTab(name, tabs[idx]);
+}
+function switchShopTab(which, el){
+  $$('.shop-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  $('#storeContainer').style.display = which==='store'?'block':'none';
+  $('#bagContainer').style.display = which==='bag'?'block':'none';
+  if(which==='bag') renderBag();
+}
+function switchMsgTab(which, el){
+  $$('#msg .msg-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  $('#worldContainer').style.display = which==='world'?'block':'none';
+  $('#privateContainer').style.display = which==='private'?'block':'none';
+  if(which==='private') renderPrivateList();
+}
+function switchForumTab(which, el){
+  $$('#forum .msg-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  $('#postsWrap').style.display = which==='posts'?'block':'none';
+  $('#anonWrap').style.display = which==='anon'?'block':'none';
+}
+
+function renderView(v){
+  if(v==='tasks') renderTasks();
+  else if(v==='map') renderDungeons();
+  else if(v==='rank') renderRank();
+  else if(v==='forum') renderForum();
+  else if(v==='shop') renderShop();
+  else if(v==='msg') renderMsgs();
+  else if(v==='profile') renderProfile();
+  }function renderAll(){
+  if(!me) return;
+  $('#topName').textContent = me.name;
+  renderTasks(); renderDungeons(); renderRank(); renderForum();
+  renderShop(); renderMsgs(); renderProfile();
+  $('#adminEntry').style.display = me.role==='admin' ? 'flex' : 'none';
+}
+
+function renderTasks(){
+  if(!me) return;
+  const need = 200 + me.lv*150;
+  $('#tLevel').textContent = me.lv;
+  $('#tCrystal').textContent = me.crystal;
+  $('#tPower').textContent = me.power;
+  $('#tTitle').textContent = titleOf(me.power);
+  $('#tBar').style.width = Math.min(100, Math.round(me.crystal/need*100))+'%';
+  const btn = $('#btnBreak');
+  if(me.crystal >= need){ btn.disabled=false; btn.textContent = '突 破（需 '+need+' 鬼晶）'; }
+  else { btn.disabled=true; btn.textContent = '鬼晶不足（需 '+need+'）'; }
+  const today = todayStr();
+  $('#taskList').innerHTML = TASKS.map(t=>{
+    const done = me.taskDone && me.taskDone[t.id]===today;
+    const cls = 'task' + (t.rare?' rare-task':'') + (t.danger&&!t.rare?' ghost-task':'');
+    const tagCls = t.rare?'gold':(t.danger?'red':'');
+    return `<div class="${cls}">
+      <div class="task-top"><h3>${esc(t.name)}</h3><span class="tag ${tagCls}">${esc(t.tag)}</span></div>
+      <div class="task-desc">${esc(t.desc)}</div>
+      <div class="task-foot"><span class="reward">💰 ${t.reward} 鬼晶</span>
+        <button class="btn ${done?'done':''}" ${done?'disabled':''} onclick="completeTask('${t.id}')">${done?'已完成':'完成'}</button></div>
+    </div>`;
+  }).join('');
+}
+function completeTask(id){
+  const t = TASKS.find(x=>x.id===id); if(!t) return;
+  const today = todayStr();
+  if(!me.taskDone) me.taskDone={};
+  if(me.taskDone[id]===today) return toast('今天已经完成过了');
+  me.taskDone[id] = today;
+  me.crystal += t.reward; me.tasksDone = (me.tasksDone||0)+1;
+  const bonus = Math.floor(Math.random()*40); me.power += bonus;
+  save(); renderTasks(); renderProfile();
+  toast('任务完成 +'+t.reward+' 鬼晶'+(bonus?' · 战力 +'+bonus:''));
+}
+function breakthrough(){
+  const need = 200 + me.lv*150;
+  if(me.crystal < need) return toast('鬼晶不足');
+  me.crystal -= need; me.lv += 1; me.power += 200 + me.lv*80;
+  save(); renderTasks(); renderProfile();
+  toast('突破成功！Lv.'+me.lv);
+}
+
+function renderDungeons(){
+  if(!me) return;
+  $('#dungeonList').innerHTML = DUNGEONS.map(d=>{
+    const can = me.power >= d.power*0.6;
+    return `<div class="dungeon">
+      <div class="dg-icon" style="background:radial-gradient(circle,${d.color}33,transparent);color:${d.color}">${d.icon}</div>
+      <div class="dg-main">
+        <div class="dg-name">${esc(d.name)}<span class="tag ${can?'green':'red'}">${can?'可探索':'危险'}</span></div>
+        <div class="dg-desc">${esc(d.desc)}</div>
+        <div class="dg-foot">
+          <span style="color:var(--muted)">${d.floors} 层 · 推荐战力 ${d.power}</span>
+          <button class="btn" style="background:${d.color};color:#001018" onclick="startExplore('${d.id}')">进入探索</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function startExplore(dungeonId){
+  const d = DUNGEONS.find(x=>x.id===dungeonId); if(!d) return;
+  if(me.power < d.power*0.6){ toast('战力差距过大'); return; }
+  const maxHp = 100 + Math.floor(me.power/120);
+  explore = {dungeon:d, floor:0, hp:maxHp, maxHp, stamina:12, maxStamina:12, loot:{crystal:0,items:[],power:0}, battle:null, log:[], cleared:false, searching:false};
+  exploreLog('进入【'+d.name+'】。空气里有一股说不清的味道。');
+  renderExplore(); openModal('exploreModal');
+}
+function exploreLog(text){ if(!explore) return; explore.log.push(text); if(explore.log.length>6) explore.log = explore.log.slice(-6); }
+function renderExplore(){
+  if(!explore) return;
+  const d = explore.dungeon;
+  document.getElementById('exTitle').textContent = d.icon + ' ' + d.name;
+  document.getElementById('exFloor').textContent = '第 ' + explore.floor + ' / ' + d.floors + ' 层';
+  document.getElementById('exHpBar').style.width = Math.max(0, Math.round(explore.hp/explore.maxHp*100)) + '%';
+  document.getElementById('exHpText').textContent = 'HP ' + Math.max(0,explore.hp) + ' / ' + explore.maxHp;
+  document.getElementById('exStaBar').style.width = Math.max(0, Math.round(explore.stamina/explore.maxStamina*100)) + '%';
+  document.getElementById('exStaText').textContent = '体力 ' + explore.stamina + ' / ' + explore.maxStamina;
+  document.getElementById('exLoot').textContent = '战利品：💰'+explore.loot.crystal+' · 战力 +'+explore.loot.power+' · 道具 '+explore.loot.items.length;
+  const logEl = document.getElementById('exLog');
+  logEl.innerHTML = explore.log.map(t=>`<div style="margin-bottom:4px">· ${esc(t)}</div>`).join('');
+  logEl.scrollTop = logEl.scrollHeight;
+  const panel = document.getElementById('exPanel');
+  if(explore.battle){ renderBattlePanel(panel); return; }
+  if(explore.floor >= d.floors && !explore.cleared){
+    panel.innerHTML = `<div style="text-align:center;padding:10px 0">
+      <div style="font-size:14px;color:var(--gold);margin-bottom:10px">🏆 已到达最深处</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px">${esc(d.boss.name)} 正在等你。</div>
+      <button class="btn btn-red" style="width:100%;margin-bottom:8px" onclick="startBoss()">挑战首领</button>
+      <button class="btn" style="width:100%;background:#333;color:#fff" onclick="retreat()">带着战利品撤退</button>
+    </div>`; return;
+  }
+  if(explore.cleared){
+    panel.innerHTML = `<div style="text-align:center;padding:10px 0">
+      <div style="font-size:14px;color:var(--green);margin-bottom:10px">✅ 副本已通关</div>
+      <button class="btn btn-green" style="width:100%;margin-bottom:8px" onclick="exploreAdvance()" ${explore.stamina<=0?'disabled':''}>继续深入（-1 体力）</button>
+      <button class="btn" style="width:100%;background:#333;color:#fff" onclick="retreat()">离开副本</button>
+    </div>`; return;
+  }
+  panel.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:8px">
+    <button class="btn" style="flex:1" onclick="exploreAdvance()" ${explore.stamina<=0?'disabled':''}>深入下一层（-1 体力）</button>
+    <button class="btn btn-green" style="flex:1" onclick="exploreSearch()" ${explore.stamina<=0||explore.searching?'disabled':''}>仔细搜索（-1 体力）</button>
+  </div>
+  <button class="btn" style="width:100%;background:#333;color:#fff" onclick="retreat()">撤退（保留战利品）</button>`;
+}
+function renderBattlePanel(panel){
+  const b = explore.battle;
+  panel.innerHTML = `<div style="background:#0a0e18;border:1px solid var(--danger);border-radius:10px;padding:10px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+      <span style="color:var(--danger)">⚔ ${esc(b.monster.name)}</span>
+      <span style="color:var(--muted)">战力 ${b.monster.power}</span></div>
+    <div style="height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;margin-bottom:4px">
+      <div style="height:100%;width:${Math.max(0,Math.round(b.monsterHp/b.monsterMaxHp*100))}%;background:var(--danger);transition:width .3s"></div></div>
+    <div style="font-size:10.5px;color:var(--muted)">HP ${Math.max(0,b.monsterHp)} / ${b.monsterMaxHp}</div></div>
+  <div style="display:flex;gap:6px;margin-bottom:6px">
+    <button class="btn btn-red" style="flex:1" onclick="battleAct('attack')">攻击</button>
+    <button class="btn" style="flex:1;background:#2a3346;color:#8ef4ff" onclick="battleAct('defend')">防御</button></div>
+  <div style="display:flex;gap:6px">
+    <button class="btn" style="flex:1;background:var(--gold);color:#000" onclick="battleAct('item')">用道具（${(me.inventory||[]).length}）</button>
+    <button class="btn" style="flex:1;background:#333;color:#fff" onclick="battleAct('flee')">逃跑</button></div>`;
+}
+function exploreAdvance(){
+  if(!explore) return;
+  if(explore.battle) return toast('战斗中无法前进');
+  if(explore.stamina<=0) return toast('体力不足');
+  explore.stamina--; explore.floor++;
+  exploreLog('你向深处走去，来到第 '+explore.floor+' 层。');
+  triggerEvent(); if(explore) renderExplore();
+}
+function exploreSearch(){
+  if(!explore) return;
+  if(explore.battle) return toast('战斗中无法搜索');
+  if(explore.stamina<=0) return toast('体力不足');
+  if(explore.searching) return;
+  explore.stamina--; explore.searching = true;
+  const roll = Math.random();
+  if(roll < 0.35){ const c = 60+Math.floor(Math.random()*80); explore.loot.crystal+=c; exploreLog('找到散落的鬼晶 +'+c); }
+  else if(roll < 0.6){ const p = 80+Math.floor(Math.random()*150); explore.loot.power+=p; exploreLog('捡到残破符纸，战力 +'+p); }
+  else if(roll < 0.8){ exploreLog('翻遍了这一层，什么都没找到。'); }
+  else { const dmg = 10+Math.floor(Math.random()*20); explore.hp-=dmg; exploreLog('触发隐藏禁制，受到 '+dmg+' 点伤害。'); }
+  explore.searching = false;
+  if(explore.hp<=0) return exploreDefeat();
+  renderExplore();
+}
+function triggerEvent(){
+  const d = explore.dungeon, roll = Math.random();
+  if(roll < 0.38){ const m = d.monsters[Math.floor(Math.random()*d.monsters.length)]; startBattle(m); return; }
+  if(roll < 0.55){ const c = 80+Math.floor(Math.random()*120)+explore.floor*20; explore.loot.crystal+=c; exploreLog('发现落满灰尘的箱子 +'+c+' 鬼晶'); return; }
+  if(roll < 0.68){ const dmg = 15+Math.floor(Math.random()*25)+explore.floor*5; explore.hp-=dmg; exploreLog('地面塌陷，受到 '+dmg+' 点伤害'); if(explore.hp<=0) exploreDefeat(); return; }
+  if(roll < 0.8){ const p = 150+Math.floor(Math.random()*250)+explore.floor*30; explore.loot.power+=p; exploreLog('墙上发现古老咒文，战力 +'+p); return; }
+  if(roll < 0.9){ exploreLog('这一层静得出奇，什么都没有发生。'); return; }
+  showMerchant();
+}
+function startBattle(m){ explore.battle = {monster:m, monsterHp:m.hp, monsterMaxHp:m.hp}; exploreLog('【'+m.name+'】挡住了去路！'); renderExplore(); }
+function battleAct(action){
+  if(!explore || !explore.battle) return;
+  const b = explore.battle, m = b.monster;
+  if(action==='attack'){
+    const dmg = Math.max(5, Math.floor(me.power*(0.7+Math.random()*0.5)/12));
+    b.monsterHp -= dmg; exploreLog('攻击造成 '+dmg+' 点伤害');
+    if(b.monsterHp<=0){ battleWin(); return; } monsterTurn();
+  }else if(action==='defend'){ exploreLog('摆出防御姿态'); monsterTurn(0.4); }
+  else if(action==='item'){
+    const items = me.inventory || [];
+    if(!items.length) return toast('没有可用道具');
+    const idx = items.findIndex(n=>ITEM_POWER[n]);
+    if(idx<0) return toast('没有战斗道具');
+    const name = items.splice(idx,1)[0]; const add = ITEM_POWER[name] || 200;
+    me.power += add; exploreLog('使用了【'+name+'】，战力 +'+add); save(); renderExplore();
+  }else if(action==='flee'){
+    const chance = 0.5 + Math.min(0.3, me.power/(m.power*4));
+    if(Math.random()<chance){ exploreLog('成功脱离战斗'); explore.battle = null; renderExplore(); toast('逃跑成功'); }
+    else { exploreLog('逃跑失败！'); monsterTurn(); }
+  }
+}
+function monsterTurn(reduce=1){
+  const b = explore.battle; if(!b) return;
+  const m = b.monster;
+  const dmg = Math.max(3, Math.floor(m.power*(0.6+Math.random()*0.4)/12*reduce));
+  explore.hp -= dmg; exploreLog('【'+m.name+'】反击，受到 '+dmg+' 点伤害');
+  if(explore.hp<=0){ exploreDefeat(); return; }
+  renderExplore();
+}
+function battleWin(){
+  const b = explore.battle, m = b.monster;
+  explore.loot.crystal += m.reward; explore.loot.power += Math.floor(m.reward*0.3);
+  exploreLog('击败【'+m.name+'】，获得 '+m.reward+' 鬼晶');
+  if(b.isBoss){ explore.cleared = true; explore.loot.items.push('咒印残页'); exploreLog('首领倒下，副本通关！获得一张咒印残页'); }
+  explore.battle = null; renderExplore();
+}
+function startBoss(){
+  const d = explore.dungeon;
+  explore.battle = {monster:d.boss, monsterHp:d.boss.hp, monsterMaxHp:d.boss.hp, isBoss:true};
+  exploreLog('首领【'+d.boss.name+'】出现了！'); renderExplore();
+}
+function exploreDefeat(){
+  if(!explore) return;
+  const lost = Math.floor(explore.loot.crystal*0.5);
+  explore.loot.crystal -= lost;
+  me.crystal += explore.loot.crystal; me.power += explore.loot.power;
+  (explore.loot.items||[]).forEach(n=>{ me.inventory = me.inventory||[]; me.inventory.push(n); });
+  save(); toast('探索失败，损失一半战利品');
+  explore = null; closeModal('exploreModal'); renderAll();
+}
+function retreat(){
+  if(!explore){ closeModal('exploreModal'); return; }
+  if(explore.battle){ toast('战斗中无法撤退'); return; }
+  me.crystal += explore.loot.crystal; me.power += explore.loot.power;
+  (explore.loot.items||[]).forEach(n=>{ me.inventory = me.inventory||[]; me.inventory.push(n); });
+  const gc = explore.loot.crystal, gp = explore.loot.power;
+  explore = null; save(); closeModal('exploreModal'); renderAll();
+  toast('撤退成功 +'+gc+' 鬼晶 · 战力 +'+gp);
+}
+function showMerchant(){
+  const price = 120 + explore.floor*40;
+  document.getElementById('exPanel').innerHTML = `<div style="text-align:center;padding:10px 0">
+    <div style="font-size:20px;margin-bottom:6px">🕯️</div>
+    <div style="font-size:13px;color:var(--gold);margin-bottom:6px">神秘商人</div>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:14px">"要买点什么吗？只要鬼晶。"</div>
+    <button class="btn btn-gold" style="width:100%;margin-bottom:8px" onclick="buyFromMerchant(${price})">购买随机道具（${price} 鬼晶）</button>
+    <button class="btn" style="width:100%;background:#333;color:#fff" onclick="renderExplore()">离开商人</button></div>`;
+}
+function buyFromMerchant(price){
+  if(me.crystal<price) return toast('鬼晶不足');
+  me.crystal -= price;
+  const pool = ['恢复香水','药片','爆炸丸','咒印残页'];
+  const item = pool[Math.floor(Math.random()*pool.length)];
+  explore.loot.items.push(item); exploreLog('从商人手里买到【'+item+'】');
+  save(); renderExplore(); toast('获得 '+item);
+}
+
+function renderRank(){
+  if(!me) return;
+  const list = Object.values(db.accounts).sort((a,b)=>b.power-a.power);
+  $('#rankList').innerHTML = list.map((u,i)=>{
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+    const cls = 'rank'+(i<3?' top':'')+(u.name===me.name?' me':'');
+    const a = avatarInnerHTML(u.avatar);
+    return `<div class="${cls}" onclick="showUserCard('${esc(u.name)}')">
+      <div class="no">${medal}</div>
+      <div class="avatar" style="${a.style}">${a.text}</div>
+      <div class="rmain">
+        <div class="rname">${esc(u.name)}<span class="lv">Lv.${u.lv||0}</span>${isSpecial(u)?'<span class="tag red" style="font-size:9px;padding:0 5px">NPC</span>':''}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px">${esc(titleOf(u.power))}</div>
+      </div>
+      <div class="rscore">${u.power}</div></div>`;
+  }).join('');
+}
+function showUserCard(name){
+  const u = db.accounts[name]; if(!u) return;
+  const followed = me.follows && me.follows.includes(name);
+  const a = avatarInnerHTML(u.avatar);
+  $('#userCardBody').innerHTML = `
+    <div style="text-align:center;margin-bottom:14px">
+      <div class="avatar" style="width:64px;height:64px;font-size:30px;margin:0 auto 10px;${a.style}">${a.text}</div>
+      <div style="font-size:17px;font-weight:800">${esc(u.name)}</div>
+      <div style="font-size:12px;color:var(--gold);margin-top:4px">${esc(u.title||titleOf(u.power))}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5">${esc(u.bio||u.desc||'')}</div></div>
+    <div class="stats-grid three">
+      <div class="stat-box"><div class="stat-val">${u.power}</div><div class="stat-label">战力</div></div>
+      <div class="stat-box"><div class="stat-val">${(u.fans||[]).length}</div><div class="stat-label">粉丝</div></div>
+      <div class="stat-box"><div class="stat-val">${u.lv||0}</div><div class="stat-label">等级</div></div></div>
+    <div style="display:flex;gap:10px">
+      ${name!==me.name?`<button class="btn ${followed?'':'btn-green'}" style="flex:1;${followed?'background:#333;color:#fff':''}" onclick="toggleFollow('${esc(name)}');closeModal('userCardModal')">${followed?'取消关注':'关 注'}</button>
+      <button class="btn" style="flex:1" onclick="closeModal('userCardModal');openChat('${esc(name)}')">私 信</button>`:`<button class="btn" style="flex:1;background:#333;color:#fff" onclick="closeModal('userCardModal')">这是你自己</button>`}
+    </div>`;
+  openModal('userCardModal');
+}
+function toggleFollow(name){
+  if(name===me.name) return toast('不能关注自己');
+  if(!me.follows) me.follows=[];
+  const i = me.follows.indexOf(name);
+  const target = db.accounts[name];
+  if(i>=0){ me.follows.splice(i,1); if(target && target.fans) target.fans = target.fans.filter(x=>x!==me.name); toast('已取消关注'); }
+  else { me.follows.push(name); if(target){ if(!target.fans) target.fans=[]; if(!target.fans.includes(me.name)) target.fans.push(me.name); } toast('已关注 '+name); }
+  save(); renderAll();
+}
+
+function renderForum(){
+  if(!me) return;
+  const posts = db.posts.slice().sort((a,b)=>b.time-a.time);
+  $('#postList').innerHTML = posts.map(p=>`<div class="post" onclick="openPost('${p.id}')">
+    <h3>${esc(p.title)}</h3>
+    <div class="pmeta"><span class="ptag">${esc(p.tag||'闲聊')}</span><span>${esc(p.author)}</span><span>${timeStr(p.time)}</span><span>💬 ${(p.comments||[]).length}</span>${p.images && p.images.length?'<span>🖼️</span>':''}</div>
+    <div class="like-count">❤ ${p.likes||0}</div>
+    ${p.images && p.images.length?`<img class="post-img" src="${p.images[0]}" alt="">`:''}
+  </div>`).join('') || '<div class="empty">还没有帖子</div>';
+  const anon = db.anon.slice().sort((a,b)=>b.time-a.time);
+  $('#anonList').innerHTML = anon.map(q=>`<div class="post" onclick="openAnon('${q.id}')">
+    <h3>❓ ${esc(q.text)}</h3>
+    <div class="pmeta"><span class="ptag" style="color:var(--purple);background:rgba(168,85,247,.14)">匿名问答</span><span>${(q.answers||[]).length} 条匿名回答</span><span>${timeStr(q.time)}</span>${me.role==='admin'?`<span class="anon-owner">提问者：${esc(q.author)}</span>`:''}</div>
+  </div>`).join('') || '<div class="empty">还没有匿名提问</div>';
+}
+function openPostEditor(){ pendingPostImg=''; $('#newPostTitle').value=''; $('#newPostContent').value=''; $('#newPostTag').value=''; $('#postImgPreview').innerHTML=''; openModal('postEditorModal'); }
+function handlePostImage(e){
+  const f = e.target.files[0]; if(!f) return;
+  compressImage(f, data=>{ pendingPostImg = data; $('#postImgPreview').innerHTML = `<img class="post-img" src="${data}" alt=""><button class="btn btn-red" style="width:100%;margin-bottom:10px" onclick="pendingPostImg='';document.getElementById('postImgPreview').innerHTML=''">移除图片</button>`; });
+  e.target.value='';}
+function compressImage(file, cb){
+  const reader = new FileReader();
+  reader.onload = ev=>{ const img = new Image(); img.onload = ()=>{
+    const max = 420; let w = img.width, h = img.height;
+    if(w>max || h>max){ const r = Math.min(max/w, max/h); w = Math.round(w*r); h = Math.round(h*r); }
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',0.62));
+  }; img.onerror = ()=>toast('图片读取失败'); img.src = ev.target.result; };
+  reader.readAsDataURL(file);
+}
+function publishPost(){
+  const title = $('#newPostTitle').value.trim(), content = $('#newPostContent').value.trim(), tag = $('#newPostTag').value.trim() || '闲聊';
+  if(!title) return toast('请填写标题');
+  if(!content && !pendingPostImg) return toast('正文不能为空');
+  db.posts.unshift({id:uid(), title, content, tag, author:me.name, images: pendingPostImg?[pendingPostImg]:[], likes:0, likedUsers:[], comments:[], time:Date.now()});
+  save(); closeModal('postEditorModal'); renderForum(); renderProfile(); toast('发布成功');
+}
+function openPost(id){
+  const p = db.posts.find(x=>x.id===id); if(!p) return;
+  pdPostId = id;
+  $('#pdTitle').textContent = p.title;
+  $('#pdAuthorWrap').innerHTML = `<span>作者：${esc(p.author)}</span><span style="color:var(--muted)">· ${timeStr(p.time)}</span><span class="ptag">${esc(p.tag||'闲聊')}</span>`;
+  $('#pdContent').textContent = p.content || '';
+  $('#pdImages').innerHTML = (p.images||[]).map(src=>`<img class="post-img" src="${src}" style="margin-bottom:10px" alt="">`).join('');
+  const liked = (p.likedUsers||[]).includes(me.name);
+  $('#pdLikeBtn').classList.toggle('liked', liked);
+  $('#pdHeart').textContent = liked ? '❤️' : '🤍';
+  $('#pdLikeCount').textContent = p.likes||0;
+  $('#pdLikedAvatars').textContent = (p.likedUsers||[]).length ? '点赞的人：'+(p.likedUsers||[]).join('、') : '还没有人点赞';
+  $('#pdComments').innerHTML = (p.comments||[]).length
+    ? p.comments.map(c=>`<div style="background:#05070c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px">
+        <div style="font-size:11px;color:var(--cyan);margin-bottom:3px">${esc(c.author)} <span style="color:var(--muted)">${timeStr(c.time)}</span></div>
+        <div style="font-size:12.5px;color:#b0c4de;line-height:1.5">${esc(c.text)}</div></div>`).join('')
+    : '<div style="font-size:11.5px;color:var(--muted);padding:4px 0 8px">还没有评论</div>';
+  openModal('postDetailModal');
+}
+function toggleLike(){
+  const p = db.posts.find(x=>x.id===pdPostId); if(!p) return;
+  p.likedUsers = p.likedUsers || [];
+  const i = p.likedUsers.indexOf(me.name);
+  if(i>=0){ p.likedUsers.splice(i,1); p.likes = Math.max(0,(p.likes||1)-1); }
+  else { p.likedUsers.push(me.name); p.likes = (p.likes||0)+1; }
+  save(); openPost(pdPostId); renderForum();
+}
+function addComment(){
+  const text = $('#pdCommentInput').value.trim(); if(!text) return toast('评论不能为空');
+  const p = db.posts.find(x=>x.id===pdPostId); if(!p) return;
+  p.comments = p.comments || []; p.comments.push({author:me.name, text, time:Date.now()});
+  $('#pdCommentInput').value=''; save(); openPost(pdPostId); renderForum(); toast('评论已发布');
+}
+
+function openAnonEditor(){ $('#newAnonContent').value=''; openModal('anonEditorModal'); }
+function publishAnon(){
+  const text = $('#newAnonContent').value.trim(); if(!text) return toast('内容不能为空');
+  db.anon.unshift({id:uid(), text, author:me.name, answers:[], time:Date.now()});
+  save(); closeModal('anonEditorModal'); renderForum(); toast('匿名提问已发布');
+}
+function openAnon(id){
+  const q = db.anon.find(x=>x.id===id); if(!q) return;
+  pdAnonId = id;
+  $('#anonDetailQ').textContent = '❓ ' + q.text;
+  $('#anonDetailOwner').textContent = me.role==='admin' ? '（管理员可见）提问者：'+q.author : '';
+  $('#anonAnswers').innerHTML = (q.answers||[]).length
+    ? q.answers.map(a=>`<div style="background:#05070c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px">
+        <div style="font-size:11px;color:var(--purple);margin-bottom:3px">匿名行者 <span style="color:var(--muted)">${timeStr(a.time)}</span></div>
+        <div style="font-size:12.5px;color:#b0c4de;line-height:1.5">${esc(a.text)}</div></div>`).join('')
+    : '<div style="font-size:11.5px;color:var(--muted);padding:4px 0 8px">还没有人回答</div>';
+  openModal('anonDetailModal');
+}
+function answerAnon(){
+  const text = $('#anonAnswerInput').value.trim(); if(!text) return toast('回答不能为空');
+  const q = db.anon.find(x=>x.id===pdAnonId); if(!q) return;
+  q.answers = q.answers || []; q.answers.push({text, time:Date.now()});
+  $('#anonAnswerInput').value=''; save(); openAnon(pdAnonId); renderForum(); toast('匿名回答已发布');
+}
+
+function renderShop(){ renderBag(); }
+function renderBag(){
+  if(!me) return;
+  const inv = me.inventory || []; const counts = {};
+  inv.forEach(n=>counts[n]=(counts[n]||0)+1);
+  const keys = Object.keys(counts);
+  $('#bagList').innerHTML = keys.length ? keys.map(k=>`<div class="shop-item">
+    <div class="shop-top"><h3>${esc(k)}</h3><span class="tag">×${counts[k]}</span></div>
+    <div class="shop-desc">使用后可提升战力。</div>
+    <div class="shop-foot"><span class="reward">永久战力加成</span>
+      <button class="btn btn-green" onclick="useItem('${esc(k)}')">使用</button></div>
+  </div>`).join('') : '<div class="empty">背包空空如也</div>';
+}
+const ITEM_POWER = { '恢复香水':500, '药片':1500, '爆炸丸':5000, '咒印残页':20000, '寻宝礼盒':200 };
+function buyItem(name, price, power){
+  if(me.crystal < price) return toast('鬼晶不足');
+  me.crystal -= price; me.inventory = me.inventory || []; me.inventory.push(name);
+  save(); renderTasks(); renderShop(); renderProfile(); toast('购买成功：'+name);
+}
+function useItem(name){
+  const idx = (me.inventory||[]).indexOf(name); if(idx<0) return;
+  me.inventory.splice(idx,1);
+  const add = ITEM_POWER[name] || 200; me.power += add;
+  save(); renderBag(); renderTasks(); renderProfile(); toast('已使用 '+name+' · 战力 +'+add);
+}
+function drawLucky(){
+  if(me.crystal < 100) return toast('鬼晶不足');
+  me.crystal -= 100;
+  const r = Math.random(); let msg = '';
+  if(r < 0.06){ me.power += 20000; msg = '🌟 传说！战力 +20000'; }
+  else if(r < 0.2){ me.crystal += 3000; msg = '💎 大赚！鬼晶 +3000'; }
+  else if(r < 0.45){ me.power += 3000; msg = '✨ 战力 +3000'; }
+  else if(r < 0.7){ me.crystal += 300; msg = '💰 鬼晶 +300'; }
+  else { me.power += 500; msg = '🧴 恢复香水 ×1 已入包'; me.inventory = me.inventory||[]; me.inventory.push('恢复香水'); }
+  save(); $('#luckyResult').textContent = msg;
+  renderTasks(); renderProfile(); renderBag(); toast(msg);
+}
+
+function renderMsgs(){
+  if(!me) return;
+  $('#worldMessages').innerHTML = (db.worldMsgs||[]).map(m=>`<div class="world-msg">
+    <span class="name ${m.system?'system':''}">${esc(m.author)}：</span>${esc(m.text)}</div>`).join('');
+  const box = $('#worldMessages'); box.scrollTop = box.scrollHeight;
+  renderPrivateList();
+}
+function sendWorld(){
+  const text = $('#worldInput').value.trim(); if(!text) return;
+  if(text.length > 200) return toast('最多 200 字');
+  const msg = {id:uid(), author:me.name, text, time:Date.now(), system: me.role==='admin'};
+  db.worldMsgs.push(msg);
+  if(db.worldMsgs.length>200) db.worldMsgs = db.worldMsgs.slice(-200);
+  $('#worldInput').value = ''; renderMsgs(); save(); publishWorld(msg);
+}
+function renderPrivateList(){
+  if(!me) return;
+  const names = Object.keys(db.accounts).filter(n=>n!==me.name).sort((a,b)=>{
+    const sa = isSpecial(db.accounts[a])?0:1, sb = isSpecial(db.accounts[b])?0:1; return sa-sb;
+  });
+  $('#msgList').innerHTML = names.map(n=>{
+    const u = db.accounts[n];
+    const chats = (me.chats && me.chats[n]) || [];
+    const last = chats.length ? chats[chats.length-1] : null;
+    const a = avatarInnerHTML(u.avatar);
+    return `<div class="msg-item" onclick="openChat('${esc(n)}')">
+      <div class="msg-avatar" style="${a.style}">${a.text}</div>
+      <div class="msg-info">
+        <div class="msg-name"><span>${esc(n)} ${isSpecial(u)?'<span class="tag red" style="font-size:9px;padding:0 5px">'+(u.role==='admin'?'官方':'NPC')+'</span>':''}</span>
+        <span style="font-size:10px;color:var(--muted)">${last?timeStr(last.time):''}</span></div>
+        <div class="msg-preview">${last?esc(last.text):'<span style="color:#3d4b60">暂无消息</span>'}</div>
+      </div></div>`;
+  }).join('');
+}
+function openChat(name){
+  const target = db.accounts[name]; if(!target) return;
+  chatTarget = name;
+  const remark = (me.remarks && me.remarks[name]) || '';
+  $('#chatNpcName').textContent = remark ? remark+' ('+name+')' : name;
+  $('#chatFav').textContent = isSpecial(target) ? '好感度：'+((me.favs||{})[name]||0) : '玩家 · 私信上限 3 条';
+  renderChatMessages(); updateChatTip(); openModal('chatModal');
+}
+function updateChatTip(){
+  const t = db.accounts[chatTarget]; if(!t) return;
+  if(me.role==='player' && t.role==='player'){
+    $('#chatLimitTip').textContent = `给玩家的私信已用 ${me.dmCount||0}/${PLAYER_DM_LIMIT} 条`;
+  } else $('#chatLimitTip').textContent = '与 NPC / 官方的私信不受限制';
+}
+function renderChatMessages(){
+  const chats = (me.chats && me.chats[chatTarget]) || [];
+  const box = $('#chatMessages');
+  box.innerHTML = chats.length ? chats.map(m=>`<div class="msg ${m.from===me.name?'msg-right':'msg-left'}">${esc(m.text)}</div>`).join('')
+    : '<div style="text-align:center;font-size:11.5px;color:var(--muted);padding:20px 0">还没有消息</div>';
+  box.scrollTop = box.scrollHeight;
+}
+function sendChat(){
+  const text = $('#chatInput').value.trim(); if(!text) return;
+  const target = db.accounts[chatTarget]; if(!target) return;
+  if(me.role==='player' && target.role==='player'){
+    if((me.dmCount||0) >= PLAYER_DM_LIMIT) return toast('给玩家的私信已达上限');
+    me.dmCount = (me.dmCount||0)+1;
+  }
+  pushChat(me.name, chatTarget, {from:me.name, text, time:Date.now()});
+  $('#chatInput').value=''; renderChatMessages(); updateChatTip(); save();
+  if(isSpecial(target)){
+    setTimeout(()=>{
+      const reply = npcReply(target, text);
+      pushChat(chatTarget, me.name, {from:chatTarget, text:reply, time:Date.now()});
+      save();
+      if(chatTarget===target.name) renderChatMessages();
+      renderPrivateList();
+    }, 800);
+  }
+}
+function pushChat(a, b, msg){
+  const A = db.accounts[a], B = db.accounts[b];
+  if(A){ A.chats = A.chats||{}; (A.chats[b] = A.chats[b]||[]).push(msg); }
+  if(B){ B.chats = B.chats||{}; (B.chats[a] = B.chats[a]||[]).push(msg); }
+}
+function npcReply(acc, text){
+  if(acc.role==='admin'){
+    const arr = ['大夏灵异部已收到你的反馈，会尽快处理。','请提供具体的时间与地点，方便我们派人前往。','注意安全，不要单独行动。','感谢你对灵异部工作的支持。'];
+    return arr[Math.floor(Math.random()*arr.length)];
+  }
+  const arr = ['……嗯。','有意思，继续说。','这事我不方便明说。','你确定要问这个？','下次见面再聊。','记住，别一个人去。'];
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+function openRemark(){
+  if(!chatTarget) return;
+  $('#remarkInput').value = (me.remarks && me.remarks[chatTarget]) || '';
+  openModal('remarkModal');
+}
+function saveRemark(){
+  const v = $('#remarkInput').value.trim();
+  me.remarks = me.remarks||{};
+  if(v) me.remarks[chatTarget] = v; else delete me.remarks[chatTarget];
+  save(); closeModal('remarkModal'); if(chatTarget) openChat(chatTarget); toast('备注已保存');
+}
+
+function renderProfile(){
+  if(!me) return;
+  const a = avatarInnerHTML(me.avatar);
+  $('#uiAvatar').style.cssText = a.style ? a.style : '';
+  if(a.style) $('#uiAvatar').innerHTML = '';
+  else $('#uiAvatar').textContent = a.text;
+  $('#uiName').textContent = me.name;
+  $('#uiTitle').textContent = (me.title||titleOf(me.power));
+  $('#uiBio').textContent = me.bio || '这个人很神秘，什么都没留下。';
+  $('#uiPower').textContent = me.power;
+  $('#uiTasksDone').textContent = me.tasksDone||0;
+  $('#uiCrystal').textContent = me.crystal;
+  $('#uiFollow').textContent = (me.follows||[]).length;
+  $('#uiFans').textContent = (me.fans||[]).length;
+  const signed = me.lastSign === todayStr();
+  $('#btnSign').disabled = signed;
+  $('#btnSign').textContent = signed ? '已签到' : '签 到';
+  $('#signStatus').textContent = signed ? '今日已签到' : '今日未签到';
+  const myPosts = db.posts.filter(p=>p.author===me.name).sort((x,y)=>y.time-x.time);
+  $('#myPostsList').innerHTML = myPosts.length ? myPosts.map(p=>`<div class="post" onclick="openPost('${p.id}')">
+    <h3>${esc(p.title)}</h3>
+    <div class="pmeta"><span class="ptag">${esc(p.tag||'闲聊')}</span><span>${timeStr(p.time)}</span><span>❤ ${p.likes||0}</span></div></div>`).join('')
+    : '<div class="empty">你还没有发过帖子</div>';
+}
+function editBio(){ $('#bioInput').value = me.bio||''; openModal('bioModal'); }
+function saveBio(){
+  const v = $('#bioInput').value.trim().slice(0,30);
+  me.bio = v || '这个人很神秘，什么都没留下。';
+  save(); closeModal('bioModal'); renderProfile(); toast('简介已更新');
+}
+function doSignIn(){
+  if(me.lastSign === todayStr()) return toast('今天已经签到过了');
+  me.lastSign = todayStr(); me.crystal += 150; me.power += 50;
+  save(); renderProfile(); renderTasks(); toast('签到成功 +150 鬼晶 · 战力 +50');
+}
+
+function openAvatarPicker(){
+  $('#avatarOptions').innerHTML = DEFAULT_AVATARS.map(src=>
+    `<div class="avatar-opt" style="background-image:url('${src}')" onclick="pickAvatar('${src}')"></div>`
+  ).join('') + EMOJI_AVATARS.map(e=>`<div class="avatar-opt" onclick="pickAvatar('${e}')">${e}</div>`).join('');
+  openModal('avatarModal');
+}
+function pickAvatar(v){ me.avatar = v; save(); closeModal('avatarModal'); renderAll(); toast('头像已更换'); }
+function handleImageUpload(e){
+  const f = e.target.files[0]; if(!f) return;
+  compressImage(f, data=>{ me.avatar = data; save(); closeModal('avatarModal'); renderAll(); toast('头像已更换'); });
+  e.target.value='';
+}
+
+function openArchive(){
+  const list = Object.values(db.accounts).filter(u=>isSpecial(u)); list.push(me);
+  $('#archiveList').innerHTML = list.map(u=>{
+    const a = avatarInnerHTML(u.avatar);
+    const followed = me.follows && me.follows.includes(u.name);
+    const isMe = u.name===me.name;
+    return `<div class="archive-item">
+      <div class="avatar" style="${a.style}">${a.text}</div>
+      <div class="archive-info">
+        <div class="archive-name">${esc(u.name)} ${u.role==='admin'?'<span class="tag red" style="font-size:9px">官方</span>':''}</div>
+        <div class="archive-desc">${esc(u.title||'')}<br>${esc(u.desc||u.bio||'')}<br>战力 ${u.power}</div>
+      </div>
+      ${isMe?'':`<button class="btn ${followed?'':'btn-green'}" style="font-size:10px;padding:5px 9px;${followed?'background:#333;color:#fff':''}" onclick="toggleFollow('${esc(u.name)}');openArchive()">${followed?'已关注':'关注'}</button>`}
+    </div>`;
+  }).join('');
+  openModal('archiveModal');
+}
+function openDatabase(){ $('#dbSearch').value=''; searchDatabase(); openModal('databaseModal'); }
+function searchDatabase(){
+  const kw = ($('#dbSearch').value||'').trim();
+  const list = DATABASE.filter(d=>!kw || d.k.includes(kw) || d.v.includes(kw));
+  $('#dbList').innerHTML = list.length ? list.map(d=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)">
+    <div style="font-size:12.5px;color:var(--cyan);margin-bottom:4px">${esc(d.k)}</div>
+    <div style="font-size:11.5px;color:#b0c4de;line-height:1.55">${esc(d.v)}</div></div>`).join('')
+    : '<div class="empty">没有找到相关资料</div>';
+}
+
+const ACHIEVEMENTS = [
+  {id:'a1', name:'初出茅庐', desc:'完成 1 个任务', reward:100, check:()=> (me.tasksDone||0)>=1},
+  {id:'a2', name:'灵界常客', desc:'完成 10 个任务', reward:500, check:()=> (me.tasksDone||0)>=10},
+  {id:'a3', name:'战力狂人', desc:'战力达到 5000', reward:800, check:()=> me.power>=5000},
+  {id:'a4', name:'咒级之路', desc:'战力达到 20000', reward:2000, check:()=> me.power>=20000},
+  {id:'a5', name:'社交达人', desc:'关注 5 位行者', reward:300, check:()=> (me.follows||[]).length>=5},
+  {id:'a6', name:'万事通', desc:'拥有 5 件道具', reward:400, check:()=> (me.inventory||[]).length>=5},
+  {id:'a7', name:'签到达人', desc:'签到 1 次', reward:100, check:()=> !!me.lastSign},
+  {id:'a8', name:'论坛新星', desc:'发布 1 篇帖子', reward:200, check:()=> db.posts.some(p=>p.author===me.name)}
+];
+function openAchievements(){
+  $('#achieveList').innerHTML = ACHIEVEMENTS.map(a=>{
+    const got = (me.achievements||[]).includes(a.id);
+    const ok = a.check();
+    return `<div class="achieve-item">
+      <div class="achieve-info">
+        <div class="achieve-title">${got?'🏆':'🔒'} ${esc(a.name)}</div>
+        <div class="achieve-desc">${esc(a.desc)} · 奖励 💰${a.reward}</div>
+      </div>
+      <button class="btn ${got?'done':(ok?'btn-gold':'')}" ${got||!ok?'disabled':''} onclick="claimAchieve('${a.id}')">${got?'已领取':(ok?'领取':'未达成')}</button>
+    </div>`;
+  }).join('');
+  openModal('achieveModal');
+}
+function claimAchieve(id){
+  const a = ACHIEVEMENTS.find(x=>x.id===id); if(!a) return;
+  if((me.achievements||[]).includes(id)) return;
+  if(!a.check()) return toast('条件未达成');
+  me.achievements = me.achievements||[]; me.achievements.push(id); me.crystal += a.reward;
+  save(); openAchievements(); renderTasks(); renderProfile();
+  toast('成就达成：'+a.name+' +'+a.reward+' 鬼晶');
+}
+
+function genLinkCode(){
+  const payload = {n:me.name, l:me.lv, p:me.power, t:me.title||titleOf(me.power), a:(me.avatar&&me.avatar.startsWith('data:'))?'':me.avatar};
+  return 'GL' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+function renderLinkModal(){
+  $('#myLinkCode').textContent = genLinkCode();
+  const net = me.network || [];
+  $('#networkList').innerHTML = net.length ? net.map(n=>`<div class="archive-item">
+    <div class="avatar">👤</div>
+    <div class="archive-info">
+      <div class="archive-name">${esc(n.n)}</div>
+      <div class="archive-desc">${esc(n.t||'')} · 战力 ${n.p||0}</div>
+    </div></div>`).join('') : '<div style="font-size:11px;color:var(--muted);margin-bottom:10px">还没有联机好友</div>';
+    }function copyLinkCode(){
+  const code = genLinkCode();
+  const ta = document.createElement('textarea');
+  ta.value = code; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('联机码已复制'); }catch(e){ toast('复制失败'); }
+  document.body.removeChild(ta);
+}
+function importLinkCode(){
+  const code = ($('#linkInput').value||'').trim();
+  if(!code.startsWith('GL')) return toast('联机码格式错误');
+  let data;
+  try{ data = JSON.parse(decodeURIComponent(escape(atob(code.slice(2))))); }catch(e){ return toast('联机码无效'); }
+  if(!data || !data.n) return toast('联机码无效');
+  me.network = me.network||[];
+  if(me.network.find(x=>x.n===data.n)) return toast('已添加过该好友');
+  me.network.push(data); $('#linkInput').value=''; save(); renderLinkModal(); toast('联机成功：'+data.n);
+}
+
+function openAdmin(){ if(me.role!=='admin') return toast('无权限'); renderAdmin(); openModal('adminModal'); }
+function renderAdmin(){
+  $('#adminPostList').innerHTML = db.posts.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}</div>
+      <div style="font-size:10px;color:var(--muted)">${esc(p.author)} · ${timeStr(p.time)}</div></div>
+    <button class="btn btn-red" style="font-size:10px;padding:4px 8px" onclick="adminDeletePost('${p.id}')">删除</button></div>`).join('') || '<div class="empty">暂无帖子</div>';
+  $('#adminAnonList').innerHTML = db.anon.map(q=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">
+    <div style="font-size:12px;color:#fff;line-height:1.4">${esc(q.text)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;gap:6px">
+      <span class="anon-owner">提问者：${esc(q.author)}</span>
+      <button class="btn btn-red" style="font-size:10px;padding:3px 8px" onclick="adminDeleteAnon('${q.id}')">删除</button></div></div>`).join('') || '<div class="empty">暂无匿名提问</div>';
+  const players = Object.values(db.accounts).filter(u=>u.role==='player');
+  $('#adminDmList').innerHTML = players.length ? players.map(u=>{
+    const total = Object.keys(u.chats||{}).reduce((s,k)=>s+(u.chats[k]||[]).length,0);
+    return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+      <span style="font-size:12px;color:#fff">${esc(u.name)}</span>
+      <span style="font-size:10.5px;color:var(--muted)">私信 ${total} 条 · 已发往玩家 ${u.dmCount||0} 条</span></div>`;
+  }).join('') : '<div class="empty">暂无玩家</div>';
+}
+function adminDeletePost(id){ db.posts = db.posts.filter(p=>p.id!==id); save(); renderAdmin(); renderForum(); toast('帖子已删除'); }
+function adminDeleteAnon(id){ db.anon = db.anon.filter(q=>q.id!==id); save(); renderAdmin(); renderForum(); toast('匿名提问已删除'); }
+function adminPublish(){
+  const title = $('#adminTitle').value.trim(), content = $('#adminContent').value.trim();
+  if(!title || !content) return toast('请填写标题与内容');
+  const now = Date.now();
+  const msg = {id:uid(), author:me.name, text:'【公告】'+title+' —— '+content, system:true, time:now};
+  db.worldMsgs.push(msg); if(db.worldMsgs.length>200) db.worldMsgs = db.worldMsgs.slice(-200);
+  db.posts.unshift({id:uid(), title:'【公告】'+title, content, tag:'公告', author:me.name, images:[], likes:0, likedUsers:[], comments:[], time:now});
+  $('#adminTitle').value=''; $('#adminContent').value='';
+  save(); renderAdmin(); renderForum(); renderMsgs(); publishWorld(msg); toast('公告已全服发布');
+}
+
+function exportSave(){
+  if(!db) return toast('暂无数据');
+  const dataStr = JSON.stringify(db, null, 2);
+  const blob = new Blob([dataStr], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+  a.href = url; a.download = '鬼灵存档_' + stamp + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+  toast('存档已导出');
+}
+function importSave(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(!data || !data.accounts){ return toast('存档格式不对'); }
+      if(!confirm('导入会覆盖当前所有数据，确定吗？')) return;
+      db = data;
+      localStorage.setItem(STORE_KEY, JSON.stringify(db));
+      toast('导入成功，即将刷新');
+      setTimeout(()=>location.reload(), 800);
+    }catch(err){ toast('存档解析失败'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+(function boot(){
+  db = loadDB(); save();
+  setTimeout(()=>{ $('#splash').classList.add('hide'); }, 1600);
+  $('#loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+  $('#verifyA').addEventListener('keydown', e=>{ if(e.key==='Enter') submitVerify(); });
+  window.openModal = function(id){
+    if(id==='avatarModal') openAvatarPicker();
+    if(id==='linkModal') renderLinkModal();
+    const m = document.getElementById(id); if(m) m.classList.add('show');
+  };
+  $$('.modal').forEach(m=>{
+    m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('show'); });
+  });
+  window.addEventListener('beforeunload', ()=>{
+    if(mqttClient){ try{ mqttClient.end(true); }catch(e){} }
+  });
+})();
+</script>
+</body>
+</html>
